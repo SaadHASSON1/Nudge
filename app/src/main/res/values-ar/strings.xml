@@ -212,4 +212,5 @@
     <string name="study_on">يرد على واتساب وتلغرام.</string>
     <string name="study_test">وضع التجربة: يسجّل فقط ولا يرسل شيئاً.</string>
     <string name="study_needs_access">يحتاج إلى الوصول للإشعارات. اضغط للسماح.</string>
+    <string name="version_label">Nudge، الإصدار %s</string>
 </resources>

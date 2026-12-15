@@ -11,14 +11,14 @@ import java.net.URL
 
 /**
  * التحديثات: السيرفر عندو ملف صغير فيه آخر نسخة (/app/latest)، وملف التثبيت نفسه (/app/nudge.apk).
- * التطبيق بيشيّك كل ما تفتحه (مرة كل ربع ساعة بالكتير، طلب صغير كتير). إذا في نسخة أحدث، بتطلع بطاقة بالشاشة الرئيسية.
+ * التطبيق بيشيّك كل ما تفتحه (مرة بالدقيقة بالكتير، طلب صغير كتير). إذا في نسخة أحدث، بتطلع بطاقة بالشاشة الرئيسية.
  * أندرويد بيتأكد لحالو إنو التحديث موقّع بنفس المفتاح، فما حدا بيقدر يبدّله بنسخة مزوّرة.
  */
 object Updater {
     data class Latest(val versionCode: Int, val versionName: String, val apkUrl: String)
 
     private const val PREFS = "updater"
-    private const val CHECK_EVERY_MS = 15 * 60 * 1000L
+    private const val CHECK_EVERY_MS = 60 * 1000L
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -31,16 +31,22 @@ object Updater {
     }
 
     /** بيسأل السيرفر بالخلفية، وبينادي onFound إذا في نسخة أحدث. */
-    fun check(context: Context, force: Boolean = false, onFound: () -> Unit) {
+    /** onDone بينادى لما يخلص التشييك (لقى نسخة أو لا، أو ما في نت). */
+    fun check(context: Context, force: Boolean = false, onDone: (() -> Unit)? = null, onFound: () -> Unit) {
         val app = context.applicationContext
         val p = prefs(app)
         val now = System.currentTimeMillis()
         val checked = p.getLong("checked", 0)
-        // بيشيّك كل ما تفتح التطبيق (مرة كل ربع ساعة بالكتير)، وفوراً بعد أي تثبيت
+        // بيشيّك كل ما تفتح التطبيق (مرة بالدقيقة بالكتير)، وفوراً بعد أي تثبيت
         val installed = runCatching { app.packageManager.getPackageInfo(app.packageName, 0).lastUpdateTime }.getOrDefault(0L)
-        if (!force && checked > installed && now - checked < CHECK_EVERY_MS) return
+        if (!force && checked > installed && now - checked < CHECK_EVERY_MS) { onDone?.invoke(); return }
         p.edit().putLong("checked", now).apply()
         Thread {
+            try { fetch(p, onFound) } finally { onDone?.invoke() }
+        }.start()
+    }
+
+    private fun fetch(p: android.content.SharedPreferences, onFound: () -> Unit) {
             val json = runCatching {
                 val conn = URL(BuildConfig.NUDGE_SERVER + "/app/latest").openConnection() as HttpURLConnection
                 conn.connectTimeout = 10_000
@@ -48,13 +54,12 @@ object Updater {
                 val text = conn.inputStream.bufferedReader().use { it.readText() }
                 conn.disconnect()
                 JSONObject(text)
-            }.getOrNull() ?: return@Thread
+            }.getOrNull() ?: return
             val code = json.optInt("versionCode")
-            if (code <= 0) return@Thread
+            if (code <= 0) return
             val url = json.optString("apk").let { if (it.startsWith("http")) it else BuildConfig.NUDGE_SERVER + it }
             p.edit().putInt("code", code).putString("name", json.optString("versionName")).putString("url", url).apply()
             if (code > BuildConfig.VERSION_CODE) onFound()
-        }.start()
     }
 
     /** بيبلّش تنزيل التحديث. التثبيت بيصير بـ install() لما يخلص. */

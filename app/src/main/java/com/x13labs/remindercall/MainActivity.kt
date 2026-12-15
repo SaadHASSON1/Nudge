@@ -96,6 +96,10 @@ class MainActivity : Activity() {
         btnUpdate = findViewById(R.id.btnUpdate)
         barUpdate = findViewById(R.id.barUpdate)
         btnUpdate.setOnClickListener { startUpdate() }
+        findViewById<androidx.swiperefreshlayout.widget.SwipeRefreshLayout>(R.id.swipe).apply {
+            setColorSchemeColors(getColor(R.color.primary))
+            setOnRefreshListener { pullToRefresh(this) }
+        }
         swStudy = findViewById(R.id.swStudy)
         txtStudy = findViewById(R.id.txtStudy)
         findViewById<View>(R.id.cardStudy).setOnClickListener { openAutoReply() }
@@ -410,6 +414,16 @@ class MainActivity : Activity() {
 
     private fun openAutoReply() =
         startActivity(Intent(this, com.x13labs.remindercall.autoreply.AutoReplyActivity::class.java))
+
+    /** السحب لتحت: منرجّع نعبّي كلشي ومنشيّك عالتحديثات هلق. */
+    private fun pullToRefresh(swipe: androidx.swiperefreshlayout.widget.SwipeRefreshLayout) {
+        Push.init(this)
+        refresh()
+        showStudy()
+        Updater.check(this, force = true, onDone = { runOnUiThread { swipe.isRefreshing = false } }) {
+            runOnUiThread { showUpdate() }
+        }
+    }
 
     // ───────────── التحديثات ─────────────
 

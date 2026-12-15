@@ -13,8 +13,8 @@ android {
         applicationId = "com.x13labs.remindercall"
         minSdk = 26          // أندرويد 8 وطالع
         targetSdk = 35
-        versionCode = 10
-        versionName = "2.6"
+        versionCode = 11
+        versionName = "2.7"
 
         // عنوان سيرفر Nudge العام (ما فيه أي سر). كل تلفون بياخد رابط شخصي منه أول ما يشتغل.
         // لتشغّل سيرفرك الخاص: ./gradlew assembleRelease -PnudgeServer=https://...
@@ -65,5 +65,7 @@ dependencies {
     implementation("com.google.firebase:firebase-messaging:24.1.0")
     // الرد التلقائي: معرفة لغة الرسالة جوّا التلفون (النموذج جوّا التطبيق، بلا نت)
     implementation("com.google.mlkit:language-id:17.0.6")
+    // اسحب لتحت لتحدّث بالشاشة الرئيسية
+    implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
     testImplementation("junit:junit:4.13.2")
 }

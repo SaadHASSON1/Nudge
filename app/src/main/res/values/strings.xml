@@ -213,4 +213,5 @@
     <string name="study_on">Replying to WhatsApp and Telegram.</string>
     <string name="study_test">Test mode: it only logs, nothing is sent.</string>
     <string name="study_needs_access">Needs notification access. Tap to allow.</string>
+    <string name="version_label">Nudge, version %s</string>
 </resources>

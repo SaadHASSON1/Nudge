@@ -53,6 +53,7 @@ class SettingsActivity : Activity() {
         useMaxRefreshRate()
         setContentView(R.layout.activity_settings)
         findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
+        findViewById<TextView>(R.id.txtVersion).text = getString(R.string.version_label, BuildConfig.VERSION_NAME)
 
         buildClaude()
         fill(findViewById(R.id.groupCall), callOptions)
