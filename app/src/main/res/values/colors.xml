@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ألوان قريبة من ألوان Apple -->
+    <color name="primary">#F2546E</color>
+    <color name="blue">#F2546E</color>
+    <color name="blue_tint">#FDE8EC</color>
+    <color name="bg">#F2F2F7</color>
+    <color name="card">#FFFFFF</color>
+    <color name="fill">#F2F2F7</color>
+    <color name="label">#000000</color>
+    <color name="label2">#8A8A8E</color>
+    <color name="separator">#E5E5EA</color>
+    <color name="green">#34C759</color>
+    <color name="red">#FF3B30</color>
+    <color name="orange">#FF9500</color>
+
+    <color name="call_bg">#FF0B0B0F</color>
+    <color name="call_text">#FFFFFF</color>
+    <color name="call_text_dim">#99EBEBF5</color>
+    <color name="answer_green">#2E7D32</color>
+    <color name="decline_red">#C62828</color>
+    <color name="launcher_bg">#007AFF</color>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Call screen background: dark, warm at the top like an iPhone call poster -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:angle="270" android:startColor="#FF2A1F33" android:centerColor="#FF15131C" android:endColor="#FF0B0B0F" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:type="radial" android:centerX="0.5" android:centerY="0.18" android:gradientRadius="420dp"
+                android:startColor="#33FF5A6A" android:endColor="#00FF5A6A" />
+        </shape>
+    </item>
+</layer-list>

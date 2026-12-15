@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Caller avatar: the Nudge logo on a round brand gradient -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <gradient android:angle="315" android:startColor="#FFFF8A4C" android:endColor="#FFFF3D7F" />
+        </shape>
+    </item>
+    <item android:drawable="@drawable/ic_launcher_monochrome" />
+</layer-list>

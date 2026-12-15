@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- شاشة المكالمة بشكل مكالمات الآيفون: صورة واسم فوق، الجملة بالنص، أزرار دايرية تحت -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_call"
+    android:fitsSystemWindows="true"
+    android:gravity="center_horizontal"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:id="@+id/header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="56dp"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <View
+            android:id="@+id/avatar"
+            android:layout_width="92dp"
+            android:layout_height="92dp"
+            android:background="@drawable/bg_avatar" />
+
+        <TextView
+            android:id="@+id/txtCaller"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:fontFamily="sans-serif-light"
+            android:letterSpacing="-0.01"
+            android:textColor="@color/call_text"
+            android:textSize="36sp" />
+
+        <TextView
+            android:id="@+id/txtCallState"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:fontFamily="sans-serif"
+            android:text="مكالمة تذكير"
+            android:textColor="@color/call_text_dim"
+            android:textSize="17sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/txtMessage"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:lineSpacingExtra="6dp"
+        android:paddingStart="32dp"
+        android:paddingEnd="32dp"
+        android:textColor="@color/call_text"
+        android:textSize="28sp"
+        android:textStyle="bold"
+        android:visibility="invisible" />
+
+    <!-- بيبيّن لما التطبيق عم يسمعك -->
+    <TextView
+        android:id="@+id/txtListen"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="28dp"
+        android:gravity="center"
+        android:paddingStart="32dp"
+        android:paddingEnd="32dp"
+        android:textColor="@color/call_text_dim"
+        android:textSize="15sp"
+        android:visibility="invisible" />
+
+    <!-- الأزرار: قبل الرد أحمر يسار وأخضر يمين متل الآيفون.
+         بعد الرد: مكبّر، إنهاء بالنص، عيد. -->
+    <LinearLayout
+        android:id="@+id/buttonRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="56dp"
+        android:animateLayoutChanges="true"
+        android:layoutDirection="ltr"
+        android:orientation="horizontal"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <ImageButton
+                android:id="@+id/btnLeft"
+                android:layout_width="78dp"
+                android:layout_height="78dp"
+                android:background="@drawable/circle_red"
+                android:contentDescription="رفض"
+                android:padding="22dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_call_end" />
+
+            <TextView
+                android:id="@+id/lblLeft"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="رفض"
+                android:textColor="@color/call_text"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/colMid"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <ImageButton
+                android:id="@+id/btnMid"
+                android:layout_width="78dp"
+                android:layout_height="78dp"
+                android:background="@drawable/circle_red"
+                android:contentDescription="إنهاء"
+                android:padding="22dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_call_end" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="إنهاء"
+                android:textColor="@color/call_text"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <FrameLayout
+                android:layout_width="78dp"
+                android:layout_height="78dp"
+                android:clipChildren="false">
+
+                <View
+                    android:id="@+id/pulse"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/pulse_green" />
+
+                <ImageButton
+                    android:id="@+id/btnRight"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/circle_green"
+                    android:contentDescription="رد"
+                    android:padding="22dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_call" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/lblRight"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="رد"
+                android:textColor="@color/call_text"
+                android:textSize="14sp" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

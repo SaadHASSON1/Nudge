@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "119246736986",
+    "project_id": "remindercall-ed5f1",
+    "storage_bucket": "remindercall-ed5f1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:119246736986:android:f254a2f279020e73e5d263",
+        "android_client_info": {
+          "package_name": "com.x13labs.remindercall"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDy55E3AgFIys3pOsLfZOSNFVPXqTxCX7s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

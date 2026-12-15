@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- الشاشة الرئيسية: بسيطة متل تطبيقات Apple. بس الشي المهم بيبيّن. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:fitsSystemWindows="true"
+    android:layoutDirection="rtl"
+    android:overScrollMode="always">
+
+    <LinearLayout
+        android:id="@+id/content"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:animateLayoutChanges="true"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingTop="20dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="32dp">
+
+        <!-- العنوان الكبير + زر ＋ -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/txtTitle"
+                android:textAlignment="viewStart"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Nudge"
+                android:textColor="@color/label"
+                android:textSize="34sp"
+                android:textStyle="bold" />
+
+            <ImageButton
+                android:id="@+id/btnSettings"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="10dp"
+                android:background="@drawable/bg_round_tinted"
+                android:contentDescription="الإعدادات"
+                android:padding="9dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_settings"
+                android:tint="@color/blue" />
+
+            <ImageButton
+                android:id="@+id/btnPlus"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_round_tinted"
+                android:contentDescription="تذكير جديد"
+                android:src="@drawable/ic_add"
+                android:tint="@color/blue" />
+        </LinearLayout>
+
+        <!-- لما في شي ناقص بس -->
+        <LinearLayout
+            android:id="@+id/cardStatus"
+            style="@style/Card"
+            android:layout_marginTop="16dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/txtStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:lineSpacingExtra="4dp"
+                android:textColor="@color/label"
+                android:textSize="16sp" />
+
+            <Button
+                android:id="@+id/btnSetup"
+                style="@style/BtnTinted"
+                android:layout_marginTop="12dp"
+                android:text="صلّح" />
+        </LinearLayout>
+
+        <!-- تذكير جديد: مخفي لحتى تضغط ＋ -->
+        <LinearLayout
+            android:id="@+id/cardAdd"
+            style="@style/Card"
+            android:layout_marginTop="16dp"
+            android:visibility="gone">
+
+            <Button
+                android:id="@+id/btnMic"
+                style="@style/BtnTinted"
+                android:layout_marginBottom="10dp"
+                android:text="🎙  قول التذكير بصوتك" />
+
+            <EditText
+                android:id="@+id/edtText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_input"
+                android:gravity="start|top"
+                android:hint="شو بدك ينحكالك؟"
+                android:inputType="textMultiLine|textCapSentences"
+                android:minHeight="52dp"
+                android:padding="14dp"
+                android:textColor="@color/label"
+                android:textColorHint="@color/label2"
+                android:textSize="16sp" />
+
+            <Button
+                android:id="@+id/btnPickTime"
+                style="@style/BtnTinted"
+                android:layout_marginTop="10dp"
+                android:text="اختار اليوم والساعة" />
+
+            <Button
+                android:id="@+id/btnRepeat"
+                style="@style/BtnTinted"
+                android:layout_marginTop="10dp"
+                android:text="↻  مرة وحدة" />
+
+            <Button
+                android:id="@+id/btnAdd"
+                style="@style/BtnPrimary"
+                android:layout_marginTop="10dp"
+                android:text="أضف" />
+        </LinearLayout>
+
+        <!-- المكالمة الجاية -->
+        <LinearLayout
+            android:id="@+id/hero"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_hero"
+            android:elevation="6dp"
+            android:foreground="?android:attr/selectableItemBackground"
+            android:orientation="vertical"
+            android:padding="24dp">
+
+            <TextView
+                android:id="@+id/txtHeroLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_pill"
+                android:paddingStart="12dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="4dp"
+                android:textColor="#FFFFFF"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/txtHeroTime"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:fontFamily="sans-serif-light"
+                android:textColor="#FFFFFF"
+                android:textSize="56sp" />
+
+            <TextView
+                android:id="@+id/txtHeroDay"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="#D9FFFFFF"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/txtHeroText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:lineSpacingExtra="3dp"
+                android:textColor="#FFFFFF"
+                android:textSize="19sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- اللي بعدها -->
+        <TextView
+            android:id="@+id/hdrLater"
+            style="@style/SectionHeader"
+            android:text="بعدين" />
+
+        <LinearLayout
+            android:id="@+id/listContainer"
+            style="@style/Card"
+            android:animateLayoutChanges="true"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp" />
+    </LinearLayout>
+</ScrollView>

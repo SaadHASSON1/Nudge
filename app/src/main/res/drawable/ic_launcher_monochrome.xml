@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nudge icon glyph: lowercase n + dot (same as design/nudge-icon.svg) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <group android:translateX="-16" android:translateY="-10">
+        <path
+            android:pathData="M352,700V500a130,130 0 0 1 260,0V700"
+            android:strokeWidth="104"
+            android:strokeLineCap="round"
+                android:strokeColor="#FFFFFFFF">
+        </path>
+        <path android:fillColor="#FFFFFFFF"
+            android:pathData="M646,366 a58,58 0 1,0 116,0 a58,58 0 1,0 -116,0z" />
+    </group>
+</vector>
