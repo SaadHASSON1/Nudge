@@ -31,31 +31,19 @@ class AutoReplyStore(context: Context) {
         rateLimitHours = cfg.getInt(K_RATE, 6),
         nudgeWindowMinutes = cfg.getInt(K_WINDOW, 30),
         dryRun = cfg.getBoolean(K_DRY, true),
+        defaultLanguage = Language.of(cfg.getString(K_LANG, null)) ?: Language.AR,
         name = com.x13labs.remindercall.Prefs.string(app, com.x13labs.remindercall.Prefs.USER_NAME), // اسمك من الإعدادات
-        reply = template(K_REPLY),
-        confirm = template(K_CONFIRM),
-        messageLanguage = messageLanguage(),
-        knownTexts = ReplyTranslator.known(app),
+        replies = Language.entries.associateWith { template(K_REPLY, it) },
+        confirms = Language.entries.associateWith { template(K_CONFIRM, it) },
     )
 
-    private val arabicUi get() = com.x13labs.remindercall.Lang.isArabic(app)
+    fun template(kind: String, lang: Language): String =
+        cfg.getString(kind + lang.code, null)
+            ?: (if (kind == K_REPLY) Templates.DEFAULT_REPLY else Templates.DEFAULT_CONFIRM).getValue(lang)
 
-    /** الرسالة اللي كتبها المستخدم، أو الافتراضية بلغة التطبيق. */
-    fun template(kind: String): String = cfg.getString(kind, null) ?: when {
-        kind == K_REPLY && arabicUi -> Templates.DEFAULT_REPLY
-        kind == K_REPLY -> Templates.DEFAULT_REPLY_EN
-        arabicUi -> Templates.DEFAULT_CONFIRM
-        else -> Templates.DEFAULT_CONFIRM_EN
+    fun setTemplate(kind: String, lang: Language, text: String?) {
+        cfg.edit().apply { if (text == null) remove(kind + lang.code) else putString(kind + lang.code, text) }.apply()
     }
-
-    fun setTemplate(kind: String, text: String?) {
-        cfg.edit().apply { if (text == null) remove(kind) else putString(kind, text) }.apply()
-    }
-
-    /** لغة الرسالتين: اللي عرفناها من النص لما انحفظ، وإلا لغة التطبيق. */
-    fun messageLanguage(): String = cfg.getString(K_LANG, null)
-        ?.takeIf { cfg.contains(K_REPLY) || cfg.contains(K_CONFIRM) }
-        ?: if (arabicUi) "ar" else "en"
 
     fun bool(key: String, default: Boolean) = cfg.getBoolean(key, default)
     fun setBool(key: String, v: Boolean) = cfg.edit().putBoolean(key, v).apply()
@@ -65,6 +53,23 @@ class AutoReplyStore(context: Context) {
     fun setString(key: String, v: String) = cfg.edit().putString(key, v).apply()
     fun names(): List<String> = cfg.getStringSet(K_NAMES, emptySet()).orEmpty().sortedBy { it.lowercase() }
     fun setNames(v: Collection<String>) = cfg.edit().putStringSet(K_NAMES, v.toSet()).apply()
+
+    /**
+     * نسخة 2.3 كان فيها رسالة وحدة بتنترجم. إذا كتبت رسالة هونيك، منحطها بلغتها هون،
+     * ومنمسح ملفات الترجمة اللي نزلت (كل وحدة تقريباً 30 ميغا).
+     */
+    fun migrateFromTranslation() {
+        if (cfg.getBoolean("migrated_24", false)) return
+        val e = cfg.edit()
+        val lang = cfg.getString("default_lang", null)?.let { Language.of(it) } ?: Language.AR
+        cfg.getString("reply_text", null)?.let { if (!cfg.contains(K_REPLY + lang.code)) e.putString(K_REPLY + lang.code, it) }
+        cfg.getString("confirm_text", null)?.let { if (!cfg.contains(K_CONFIRM + lang.code)) e.putString(K_CONFIRM + lang.code, it) }
+        e.remove("reply_text").remove("confirm_text").putBoolean("migrated_24", true).apply()
+        app.deleteSharedPreferences("autoreply_translations")
+        listOf(app.filesDir, app.noBackupFilesDir, app.cacheDir).forEach { dir ->
+            dir.listFiles()?.filter { it.name.contains("translate", ignoreCase = true) }?.forEach { it.deleteRecursively() }
+        }
+    }
 
     /** لما تطفي التجربة: الأوقات اللي انسجّلت بالتجربة ما بتمنع الردود الحقيقية. */
     fun clearLimits() = st.edit().clear().apply()
@@ -78,8 +83,8 @@ class AutoReplyStore(context: Context) {
         override fun setLastReply(sender: String, time: Long) = st.edit().putLong("r:$sender", time).apply()
         override fun lastNudge(sender: String) = st.getLong("n:$sender", 0)
         override fun setLastNudge(sender: String, time: Long) = st.edit().putLong("n:$sender", time).apply()
-        override fun lastLanguage(sender: String) = st.getString("l:$sender", null)
-        override fun setLastLanguage(sender: String, language: String) = st.edit().putString("l:$sender", language).apply()
+        override fun lastLanguage(sender: String) = Language.of(st.getString("l:$sender", null))
+        override fun setLastLanguage(sender: String, language: Language) = st.edit().putString("l:$sender", language.code).apply()
     }
 
     // ───────── السجل (7 أيام بس) ─────────
@@ -138,8 +143,8 @@ class AutoReplyStore(context: Context) {
         const val K_WINDOW = "nudge_window"
         const val K_DRY = "dry_run"
         const val K_LANG = "default_lang"
-        const val K_REPLY = "reply_text"
-        const val K_CONFIRM = "confirm_text"
+        const val K_REPLY = "reply_"
+        const val K_CONFIRM = "confirm_"
 
         private const val LOG_DAYS_MS = 7 * 24 * 3_600_000L
         private const val LOG_MAX = 300

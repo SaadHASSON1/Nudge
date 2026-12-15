@@ -11,6 +11,7 @@ class ReminderApp : Application() {
         // فكل ما يشتغل التطبيق منرجع نجدولها. ما بتضر لأنها بتستبدل نفس المنبه.
         AlarmScheduler.rescheduleAll(this)
         removeOldCalendarJobs()
+        com.x13labs.remindercall.autoreply.AutoReplyStore(this).migrateFromTranslation() // مرة وحدة بس
     }
 
     /** النسخ القديمة كانت تقرا التقويم بالخلفية كل ربع ساعة. منمسح هالشغلات إذا لسا موجودة. */

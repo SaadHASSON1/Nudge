@@ -161,8 +161,20 @@
     <string name="remove_name">حذف %s؟</string>
     <string name="remove">حذف</string>
     <string name="sec_messages">الرسائل</string>
+    <string name="messages_help">اكتب ما تشاء. تُستبدل {name} باسمك من الإعدادات. أبقِ كلمة Nudge في الرد ليعرف الناس كيف يصلون إليك.</string>
+    <string name="tpl_reply_ar">الرد بالعربية</string>
+    <string name="tpl_reply_en">الرد بالإنجليزية</string>
+    <string name="tpl_reply_tr">الرد بالتركية</string>
+    <string name="tpl_confirm_ar">بعد Nudge، بالعربية</string>
+    <string name="tpl_confirm_en">بعد Nudge، بالإنجليزية</string>
+    <string name="tpl_confirm_tr">بعد Nudge، بالتركية</string>
     <string name="tpl_default">الافتراضي</string>
     <string name="tpl_no_nudge">الرد لا يذكر كلمة Nudge، فلن يعرف الناس كيف يصلون إليك.</string>
+    <string name="default_lang">اللغة الافتراضية</string>
+    <string name="default_lang_sub">تُستخدم عندما لا تكون لغة الرسالة واضحة: %s</string>
+    <string name="lang_ar">العربية</string>
+    <string name="lang_en">الإنجليزية</string>
+    <string name="lang_tr">التركية</string>
     <string name="sec_limits">الحدود</string>
     <string name="rate_limit">رد واحد لكل شخص</string>
     <string name="rate_limit_sub">مرة واحدة كل %d ساعات كحد أقصى.</string>
@@ -196,13 +208,4 @@
     <string name="auto_app_whatsapp">واتساب</string>
     <string name="auto_app_w4b">واتساب للأعمال</string>
     <string name="auto_app_telegram">تلغرام</string>
-    <string name="tpl_reply">رسالة الرد</string>
-    <string name="tpl_confirm">الرسالة بعد Nudge</string>
-    <string name="msg_lang">لغة رسائلك</string>
-    <string name="msg_lang_sub">%s. تُستخدم أيضاً عندما لا تكون لغة المرسل واضحة.</string>
-    <string name="preview_translation">معاينة الترجمة</string>
-    <string name="preview_translation_sub">شاهد كيف يبدو ردك بلغة أخرى.</string>
-    <string name="translating">جارٍ الترجمة… أول مرة في كل لغة تنزّل ملفها (نحو 30 ميغابايت).</string>
-    <string name="translation_failed">تعذّرت الترجمة. تأكد من الإنترنت في المرة الأولى، ثم حاول مجدداً.</string>
-    <string name="messages_help">اكتب بلغتك. يترجم التطبيق الرد إلى لغة من راسلك، داخل الهاتف. تُستبدل {name} باسمك من الإعدادات. أبقِ كلمة Nudge ليعرف الناس كيف يصلون إليك.</string>
 </resources>

@@ -162,8 +162,20 @@
     <string name="remove_name">Remove %s?</string>
     <string name="remove">Remove</string>
     <string name="sec_messages">Messages</string>
+    <string name="messages_help">You can write anything. {name} is replaced with your name from Settings. Keep the word Nudge in the reply so people know how to reach you.</string>
+    <string name="tpl_reply_ar">Reply in Arabic</string>
+    <string name="tpl_reply_en">Reply in English</string>
+    <string name="tpl_reply_tr">Reply in Turkish</string>
+    <string name="tpl_confirm_ar">After Nudge, in Arabic</string>
+    <string name="tpl_confirm_en">After Nudge, in English</string>
+    <string name="tpl_confirm_tr">After Nudge, in Turkish</string>
     <string name="tpl_default">Default</string>
     <string name="tpl_no_nudge">The reply doesn\'t mention Nudge, so people won\'t know how to reach you.</string>
+    <string name="default_lang">Default language</string>
+    <string name="default_lang_sub">Used when the message language isn\'t clear: %s</string>
+    <string name="lang_ar">Arabic</string>
+    <string name="lang_en">English</string>
+    <string name="lang_tr">Turkish</string>
     <string name="sec_limits">Limits</string>
     <string name="rate_limit">One reply per person</string>
     <string name="rate_limit_sub">At most once every %d hours.</string>
@@ -197,13 +209,4 @@
     <string name="auto_app_whatsapp">WhatsApp</string>
     <string name="auto_app_w4b">WhatsApp Business</string>
     <string name="auto_app_telegram">Telegram</string>
-    <string name="tpl_reply">Auto-reply message</string>
-    <string name="tpl_confirm">After Nudge</string>
-    <string name="msg_lang">Language of your messages</string>
-    <string name="msg_lang_sub">%s. Also used when the sender\'s language isn\'t clear.</string>
-    <string name="preview_translation">Preview a translation</string>
-    <string name="preview_translation_sub">See how your reply looks in another language.</string>
-    <string name="translating">Translating… the first time in each language downloads it (about 30 MB).</string>
-    <string name="translation_failed">Couldn\'t translate. Check the internet the first time, then try again.</string>
-    <string name="messages_help">Write in your own language. The app translates the reply into the language of whoever messaged you, on the phone. {name} is replaced with your name from Settings. Keep the word Nudge so people know how to reach you.</string>
 </resources>

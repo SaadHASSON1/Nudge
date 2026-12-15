@@ -7,6 +7,14 @@ package com.x13labs.remindercall.autoreply
 
 enum class ChatApp { WHATSAPP, WHATSAPP_BUSINESS, TELEGRAM }
 
+enum class Language(val code: String) {
+    AR("ar"), EN("en"), TR("tr");
+
+    companion object {
+        fun of(code: String?): Language? = entries.firstOrNull { it.code == code }
+    }
+}
+
 /** آخر رسالة بالإشعار، بعد ما فهمناه. النص بيضل بالذاكرة بس. */
 data class Incoming(
     val app: ChatApp,
@@ -35,14 +43,10 @@ data class Config(
     val rateLimitHours: Int = 6,
     val nudgeWindowMinutes: Int = 30,
     val dryRun: Boolean = true,
+    val defaultLanguage: Language = Language.AR,
     val name: String = "",
-    /** رسالة الرد ورسالة التأكيد، بلغة وحدة يختارها المستخدم. التطبيق بيترجمها للغة المرسل. */
-    val reply: String = Templates.DEFAULT_REPLY,
-    val confirm: String = Templates.DEFAULT_CONFIRM,
-    /** لغة الرسالتين (رمز متل ar أو en). إذا ما عرفنا لغة المرسل، منبعت بهاللغة. */
-    val messageLanguage: String = "ar",
-    /** ترجمات انبعتت قبل، لحتى نعرف ردّنا إذا رجعلنا. */
-    val knownTexts: Set<String> = emptySet(),
+    val replies: Map<Language, String> = Templates.DEFAULT_REPLY,
+    val confirms: Map<Language, String> = Templates.DEFAULT_CONFIRM,
 )
 
 enum class Reason {
@@ -56,10 +60,9 @@ enum class Reason {
 
 sealed class Decision {
     data class Skip(val reason: Reason) : Decision()
-    /** text بلغة رسالة المستخدم؛ التطبيق بيترجمه لـ language قبل ما يبعته. */
-    data class Reply(val language: String, val text: String) : Decision()
+    data class Reply(val language: Language, val text: String) : Decision()
     /** كتب "Nudge": منرن، ومنرد بتأكيد. */
-    data class Nudge(val language: String, val confirmText: String) : Decision()
+    data class Nudge(val language: Language, val confirmText: String) : Decision()
 }
 
 /** اللي لازم نتذكّره بين الرسائل. ما فيه ولا نص رسالة. */
@@ -70,6 +73,6 @@ interface AutoReplyState {
     fun setLastReply(sender: String, time: Long)
     fun lastNudge(sender: String): Long
     fun setLastNudge(sender: String, time: Long)
-    fun lastLanguage(sender: String): String?
-    fun setLastLanguage(sender: String, language: String)
+    fun lastLanguage(sender: String): Language?
+    fun setLastLanguage(sender: String, language: Language)
 }

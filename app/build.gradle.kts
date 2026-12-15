@@ -13,21 +13,16 @@ android {
         applicationId = "com.x13labs.remindercall"
         minSdk = 26          // أندرويد 8 وطالع
         targetSdk = 35
-        versionCode = 7
-        versionName = "2.3"
+        versionCode = 8
+        versionName = "2.4"
 
         // عنوان سيرفر Nudge العام (ما فيه أي سر). كل تلفون بياخد رابط شخصي منه أول ما يشتغل.
         // لتشغّل سيرفرك الخاص: ./gradlew assembleRelease -PnudgeServer=https://...
         val server = (project.findProperty("nudgeServer") as String?) ?: "https://reminder-call.basira-app.workers.dev"
         buildConfigField("String", "NUDGE_SERVER", "\"$server\"")
 
-        // تلفونات 64-بت بس (كل التلفونات الحديثة)، لأنو محرك الترجمة كبير
-        ndk { abiFilters += listOf("arm64-v8a") }
-    }
-
-    // المكتبات الأصلية بتنضغط جوّا الملف، فالتنزيل والتحديث أصغر
-    packaging {
-        jniLibs { useLegacyPackaging = true }
+        // معالجات التلفونات بس (بلا نسخ المحاكيات x86)
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 
     buildFeatures {
@@ -70,7 +65,5 @@ dependencies {
     implementation("com.google.firebase:firebase-messaging:24.1.0")
     // الرد التلقائي: معرفة لغة الرسالة جوّا التلفون (النموذج جوّا التطبيق، بلا نت)
     implementation("com.google.mlkit:language-id:17.0.6")
-    // ترجمة الرد للغة المرسل جوّا التلفون. أول مرة بينزّل ملف اللغة (تقريباً 30 ميغا)، بعدين بلا نت
-    implementation("com.google.mlkit:translate:17.0.3")
     testImplementation("junit:junit:4.13.2")
 }
