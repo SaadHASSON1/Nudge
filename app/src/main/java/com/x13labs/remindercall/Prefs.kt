@@ -11,6 +11,7 @@ object Prefs {
     const val SPEAKER = "start_speaker"      // بيبلّش عالمكبّر بدل سماعة الأدن
     const val TWICE = "say_twice"            // بيقول الجملة مرتين
     const val SLOW = "slow_speech"           // حكي أبطأ شوي
+    const val BYPASS_DND = "bypass_dnd"      // بيرن حتى لو عدم الإزعاج شغّال
 
     // الميزات (كل وحدة فيك تطفيها)
     const val REPEAT = "feature_repeat"      // تذكيرات بتتكرر

@@ -230,4 +230,7 @@
         <item quantity="one">%d hour</item>
         <item quantity="other">%d hours</item>
     </plurals>
+    <string name="opt_bypass_dnd">Ring even in Do Not Disturb</string>
+    <string name="opt_bypass_dnd_sub">Turns Do Not Disturb off only while Nudge rings, then puts it back as it was.</string>
+    <string name="dnd_allow_toast">Allow Nudge in the list so it can ring during Do Not Disturb.</string>
 </resources>

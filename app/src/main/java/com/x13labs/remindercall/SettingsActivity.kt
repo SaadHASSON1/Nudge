@@ -29,6 +29,7 @@ class SettingsActivity : Activity() {
         listOf(
             Option(Prefs.VOICE, getString(R.string.opt_voice), getString(R.string.opt_voice_sub)),
             Option(Prefs.CALL_BACK, getString(R.string.opt_callback), getString(R.string.opt_callback_sub)),
+            Option(Prefs.BYPASS_DND, getString(R.string.opt_bypass_dnd), getString(R.string.opt_bypass_dnd_sub)),
             Option(Prefs.SPEAKER, getString(R.string.opt_speaker), getString(R.string.opt_speaker_sub)),
             Option(Prefs.TWICE, getString(R.string.opt_twice), getString(R.string.opt_twice_sub)),
             Option(Prefs.SLOW, getString(R.string.opt_slow), getString(R.string.opt_slow_sub)),
@@ -242,6 +243,8 @@ class SettingsActivity : Activity() {
         buildAuto()
         // إذا سكّرت إذن المايك من الإعدادات، الأوامر بالصوت بتطفى
         if (Prefs.get(this, Prefs.VOICE) && !micOk()) switches[Prefs.VOICE]?.isChecked = false
+        // رجعت من إعدادات التلفون بدون ما تعطي إذن عدم الإزعاج: المفتاح بيرجع يطفى
+        if (Prefs.get(this, Prefs.BYPASS_DND) && !DndBypass.hasAccess(this)) switches[Prefs.BYPASS_DND]?.isChecked = false
     }
 
     private fun micOk() = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
@@ -266,7 +269,8 @@ class SettingsActivity : Activity() {
             })
         }
         val sw = Switch(this).apply {
-            isChecked = Prefs.get(context, opt.key) && (opt.key != Prefs.VOICE || micOk())
+            isChecked = Prefs.get(context, opt.key) && (opt.key != Prefs.VOICE || micOk()) &&
+                (opt.key != Prefs.BYPASS_DND || DndBypass.hasAccess(context))
             setThumbResource(R.drawable.switch_thumb)
             setTrackResource(R.drawable.switch_track)
             thumbTintList = null
@@ -290,6 +294,10 @@ class SettingsActivity : Activity() {
         Prefs.set(this, key, on)
         // الأوامر بالصوت بدها المايك
         if (key == Prefs.VOICE && on && !micOk()) requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), REQ_MIC)
+        if (key == Prefs.BYPASS_DND && on && !DndBypass.hasAccess(this)) {
+            Toast.makeText(this, R.string.dnd_allow_toast, Toast.LENGTH_LONG).show()
+            startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+        }
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {

@@ -237,4 +237,7 @@
         <item quantity="many">%d ساعة</item>
         <item quantity="other">%d ساعة</item>
     </plurals>
+    <string name="opt_bypass_dnd">يرن حتى مع عدم الإزعاج</string>
+    <string name="opt_bypass_dnd_sub">يوقف «عدم الإزعاج» فقط أثناء رنين Nudge، ثم يعيده كما كان.</string>
+    <string name="dnd_allow_toast">اسمح لـ Nudge في القائمة ليتمكن من الرنين أثناء «عدم الإزعاج».</string>
 </resources>

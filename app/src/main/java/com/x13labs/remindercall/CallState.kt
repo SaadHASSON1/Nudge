@@ -37,6 +37,7 @@ object CallState {
     fun clear(context: Context) {
         context.getSharedPreferences(NAME, Context.MODE_PRIVATE).edit().putLong(KEY, 0).apply()
         CallNotification.cancelMissed(context)
+        DndBypass.restore(context)
     }
 
     /** true إذا هالرنة لسا ما حدا رد عليها (ومنمسحها). */

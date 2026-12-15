@@ -23,6 +23,7 @@ class AlarmReceiver : BroadcastReceiver() {
                 CallNotification.cancelOngoing(context)
             }
             ACTION_MISSED -> {
+                DndBypass.restore(context) // خلصت الرنة: عدم الإزعاج بيرجع متل ما كان
                 if (!CallState.takeMissed(context, intent.getLongExtra(EXTRA_TOKEN, 0))) return
                 CallNotification.cancel(context)
                 if (Prefs.get(context, Prefs.MISSED)) {
