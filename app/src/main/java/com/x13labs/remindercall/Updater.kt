@@ -11,14 +11,14 @@ import java.net.URL
 
 /**
  * التحديثات: السيرفر عندو ملف صغير فيه آخر نسخة (/app/latest)، وملف التثبيت نفسه (/app/nudge.apk).
- * التطبيق بيشيّك لما تفتحه (مرة كل 12 ساعة بالكتير). إذا في نسخة أحدث، بتطلع بطاقة بالشاشة الرئيسية.
+ * التطبيق بيشيّك كل ما تفتحه (مرة كل ربع ساعة بالكتير، طلب صغير كتير). إذا في نسخة أحدث، بتطلع بطاقة بالشاشة الرئيسية.
  * أندرويد بيتأكد لحالو إنو التحديث موقّع بنفس المفتاح، فما حدا بيقدر يبدّله بنسخة مزوّرة.
  */
 object Updater {
     data class Latest(val versionCode: Int, val versionName: String, val apkUrl: String)
 
     private const val PREFS = "updater"
-    private const val CHECK_EVERY_MS = 12 * 60 * 60 * 1000L
+    private const val CHECK_EVERY_MS = 15 * 60 * 1000L
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -36,7 +36,7 @@ object Updater {
         val p = prefs(app)
         val now = System.currentTimeMillis()
         val checked = p.getLong("checked", 0)
-        // بعد أي تثبيت أو تحديث بيشيّك فوراً، وغير هيك مرة كل 12 ساعة بالكتير
+        // بيشيّك كل ما تفتح التطبيق (مرة كل ربع ساعة بالكتير)، وفوراً بعد أي تثبيت
         val installed = runCatching { app.packageManager.getPackageInfo(app.packageName, 0).lastUpdateTime }.getOrDefault(0L)
         if (!force && checked > installed && now - checked < CHECK_EVERY_MS) return
         p.edit().putLong("checked", now).apply()
