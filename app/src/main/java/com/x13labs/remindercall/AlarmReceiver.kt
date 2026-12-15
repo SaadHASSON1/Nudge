@@ -68,11 +68,7 @@ class AlarmReceiver : BroadcastReceiver() {
         Push.notifyChanged(context)
 
         // إذا ما رديت بيرجع يتصل (بينلغى لحالو لما ترد أو ترفض)
-        if (Prefs.get(context, Prefs.CALL_BACK) && attempt < Prefs.CALL_BACK_MAX) {
-            AlarmScheduler.scheduleCallBack(context, text, speak, attempt + 1)
-        }
-        CallState.start(context, text, speak)
-        CallNotification.showIncoming(context, text, speak)
+        Ringer.ringNow(context, text, speak, callBackAttempt = attempt)
     }
 
     companion object {
