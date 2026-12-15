@@ -156,61 +156,95 @@ class AutoReplyActivity : Activity() {
             .show()
     }
 
-    // ───────── الرسائل ─────────
+    // ───────── الرسائل: رسالة وحدة، والتطبيق بيترجمها ─────────
 
     private fun buildMessages() {
         val g = section(R.string.sec_messages)
-        val cfg = store.config().copy(name = Prefs.string(this, Prefs.USER_NAME))
-        listOf(
-            Triple(K.K_REPLY, Language.AR, R.string.tpl_reply_ar),
-            Triple(K.K_REPLY, Language.EN, R.string.tpl_reply_en),
-            Triple(K.K_REPLY, Language.TR, R.string.tpl_reply_tr),
-            Triple(K.K_CONFIRM, Language.AR, R.string.tpl_confirm_ar),
-            Triple(K.K_CONFIRM, Language.EN, R.string.tpl_confirm_en),
-            Triple(K.K_CONFIRM, Language.TR, R.string.tpl_confirm_tr),
-        ).forEach { (kind, lang, title) ->
-            val preview = if (kind == K.K_REPLY) Templates.reply(cfg, lang) else Templates.confirm(cfg, lang)
-            g.addRow(textRow(getString(title), preview, maxLines = 3) { editTemplate(kind, lang, title) })
-        }
-        val def = Language.of(store.string(K.K_LANG)) ?: Language.AR
-        g.addRow(textRow(getString(R.string.default_lang), getString(R.string.default_lang_sub, langName(def))) { pickLanguage() })
+        val cfg = store.config()
+        g.addRow(textRow(getString(R.string.tpl_reply), Templates.reply(cfg), maxLines = 4) { editTemplate(K.K_REPLY, R.string.tpl_reply) })
+        g.addRow(textRow(getString(R.string.tpl_confirm), Templates.confirm(cfg), maxLines = 3) { editTemplate(K.K_CONFIRM, R.string.tpl_confirm) })
+        g.addRow(textRow(getString(R.string.msg_lang), getString(R.string.msg_lang_sub, langName(cfg.messageLanguage))) { pickLanguage() })
+        g.addRow(textRow(getString(R.string.preview_translation), getString(R.string.preview_translation_sub)) { previewTranslation() })
         sections.addView(note(getString(R.string.messages_help)))
     }
 
-    private fun editTemplate(kind: String, lang: Language, title: Int) {
+    private fun editTemplate(kind: String, title: Int) {
         val input = EditText(this).apply {
-            setText(store.template(kind, lang))
+            setText(store.template(kind))
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
             minLines = 3
             gravity = Gravity.TOP or Gravity.START
-            textDirection = if (lang == Language.AR) View.TEXT_DIRECTION_RTL else View.TEXT_DIRECTION_LTR
+            textDirection = View.TEXT_DIRECTION_FIRST_STRONG
         }
         AlertDialog.Builder(this)
             .setTitle(title)
             .setView(padded(input))
             .setPositiveButton(R.string.save) { _, _ ->
                 val v = input.text.toString().trim()
-                store.setTemplate(kind, lang, v.ifEmpty { null })
+                store.setTemplate(kind, v.ifEmpty { null })
                 if (kind == K.K_REPLY && v.isNotEmpty() && !NudgeKeyword.contains(v)) {
                     Toast.makeText(this, R.string.tpl_no_nudge, Toast.LENGTH_LONG).show()
                 }
+                detectMessageLanguage(v)
                 build()
             }
-            .setNeutralButton(R.string.tpl_default) { _, _ -> store.setTemplate(kind, lang, null); build() }
+            .setNeutralButton(R.string.tpl_default) { _, _ -> store.setTemplate(kind, null); build() }
             .setNegativeButton(R.string.cancel, null)
             .show()
     }
 
-    private fun langName(l: Language) = getString(
-        when (l) { Language.AR -> R.string.lang_ar; Language.EN -> R.string.lang_en; Language.TR -> R.string.lang_tr }
-    )
+    /** لغة الرسالة بتنعرف لحالها من النص اللي كتبته. */
+    private fun detectMessageLanguage(text: String) {
+        if (text.isBlank()) return
+        Thread {
+            val code = LanguagePicker.pick(text, LanguageDetector.detect(text), null, store.messageLanguage())
+            store.setString(K.K_LANG, code)
+            runOnUiThread { if (!isFinishing) build() }
+        }.start()
+    }
+
+    /** اسم أي لغة بلغة التطبيق، متل "الألمانية" أو "German". */
+    private fun langName(code: String): String =
+        java.util.Locale.forLanguageTag(code).getDisplayLanguage(resources.configuration.locales[0])
+            .ifEmpty { code }
+
+    private val commonLanguages = listOf("ar", "en", "tr", "de", "fr", "es", "it", "ru", "fa", "ur", "hi", "zh", "ja", "ko", "pt", "nl", "id", "ku")
+        .filter { ReplyTranslator.supported(it) }
 
     private fun pickLanguage() {
-        val langs = Language.entries
         AlertDialog.Builder(this)
-            .setTitle(R.string.default_lang)
-            .setItems(langs.map { langName(it) }.toTypedArray()) { _, i -> store.setString(K.K_LANG, langs[i].code); build() }
+            .setTitle(R.string.msg_lang)
+            .setItems(commonLanguages.map { langName(it) }.toTypedArray()) { _, i ->
+                store.setString(K.K_LANG, commonLanguages[i]); build()
+            }
             .show()
+    }
+
+    private fun previewTranslation() {
+        val from = store.messageLanguage()
+        val targets = commonLanguages.filter { it != from }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.preview_translation)
+            .setItems(targets.map { langName(it) }.toTypedArray()) { _, i -> showTranslation(targets[i]) }
+            .show()
+    }
+
+    private fun showTranslation(to: String) {
+        val cfg = store.config()
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(langName(to))
+            .setMessage(R.string.translating)
+            .setPositiveButton(R.string.ok, null)
+            .show()
+        Thread {
+            val src = Templates.reply(cfg)
+            val out = ReplyTranslator.translate(this, src, cfg.messageLanguage, to)
+            val conf = ReplyTranslator.translate(this, Templates.confirm(cfg), cfg.messageLanguage, to)
+            runOnUiThread {
+                if (isFinishing || !dialog.isShowing) return@runOnUiThread
+                dialog.setMessage(if (out == src) getString(R.string.translation_failed) else "$out\n\n$conf")
+            }
+        }.start()
     }
 
     // ───────── الحدود ─────────
@@ -250,7 +284,7 @@ class AutoReplyActivity : Activity() {
                     else -> R.string.auto_app_whatsapp
                 }
             )
-            val lang = Language.of(e.language)?.let { langName(it) }.orEmpty()
+            val lang = e.language?.let { langName(it) }.orEmpty()
             val what = when (e.kind) {
                 "reply" -> getString(if (e.dryRun) R.string.log_would_reply else R.string.log_reply, lang)
                 "nudge" -> getString(if (e.dryRun) R.string.log_would_nudge else R.string.log_nudge, lang)

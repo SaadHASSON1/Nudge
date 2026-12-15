@@ -11,7 +11,7 @@ class AutoReplyEngineTest {
         val handled = mutableMapOf<String, Long>()
         val replies = mutableMapOf<String, Long>()
         val nudges = mutableMapOf<String, Long>()
-        val langs = mutableMapOf<String, Language>()
+        val langs = mutableMapOf<String, String>()
         override fun lastHandled(conversation: String) = handled[conversation] ?: 0L
         override fun setLastHandled(conversation: String, time: Long) { handled[conversation] = time }
         override fun lastReply(sender: String) = replies[sender] ?: 0L
@@ -19,7 +19,7 @@ class AutoReplyEngineTest {
         override fun lastNudge(sender: String) = nudges[sender] ?: 0L
         override fun setLastNudge(sender: String, time: Long) { nudges[sender] = time }
         override fun lastLanguage(sender: String) = langs[sender]
-        override fun setLastLanguage(sender: String, language: Language) { langs[sender] = language }
+        override fun setLastLanguage(sender: String, language: String) { langs[sender] = language }
     }
 
     private val now = 1_800_000_000_000L
@@ -97,10 +97,12 @@ class AutoReplyEngineTest {
     @Test fun ownMessageAndEchoSkipped() {
         val c = config()
         assertEquals(Reason.OWN_MESSAGE, reasonOf(engine(c).decide(msg(self = true), now, 600, noml)))
-        val echo = Templates.reply(c, Language.EN)
-        assertEquals(Reason.ECHO, reasonOf(engine(c).decide(msg(echo), now, 600, noml)))
-        val echoAr = Templates.confirm(c, Language.AR)
-        assertEquals(Reason.ECHO, reasonOf(engine(c).decide(msg(echoAr), now, 600, noml)))
+        assertEquals(Reason.ECHO, reasonOf(engine(c).decide(msg(Templates.reply(c)), now, 600, noml)))
+        assertEquals(Reason.ECHO, reasonOf(engine(c).decide(msg(Templates.confirm(c)), now, 600, noml)))
+        // ترجمة انبعتت قبل (بأي لغة) كمان منعرفها
+        val translated = "Otomatik yanıt: Test şu an ders çalışıyor. Acil ise NUDGE yazın."
+        val withKnown = config { copy(knownTexts = setOf(translated)) }
+        assertEquals(Reason.ECHO, reasonOf(engine(withKnown).decide(msg(translated), now, 600, noml)))
     }
 
     @Test fun repeatedNotificationUpdatesDoNotRetrigger() {
@@ -160,26 +162,29 @@ class AutoReplyEngineTest {
     }
 
     @Test fun languageChoiceAndFallback() {
-        val c = config()
-        // ML Kit متأكد
-        assertEquals(Language.TR, LanguagePicker.pick("merhaba", Detected("tr", 0.9f), null, Language.AR))
+        // ML Kit متأكد: أي لغة، مو بس التلات
+        assertEquals("tr", LanguagePicker.pick("merhaba", Detected("tr", 0.9f), null, "ar"))
+        assertEquals("de", LanguagePicker.pick("wie geht es dir", Detected("de", 0.9f), null, "ar"))
         // ML Kit مو متأكد: شكل الأحرف
-        assertEquals(Language.AR, LanguagePicker.pick("هلا", Detected("und", 0f), null, Language.EN))
-        assertEquals(Language.TR, LanguagePicker.pick("naber, nasılsın", null, null, Language.AR))
-        // لغة مو مدعومة: آخر لغة مع هالشخص، وبعدين الافتراضية
-        assertEquals(Language.EN, LanguagePicker.pick("ok", Detected("de", 0.9f), Language.EN, Language.AR))
-        assertEquals(Language.AR, LanguagePicker.pick("ok", null, null, Language.AR))
-        // داخل المحرك: الرد بلغة المرسل
-        val d = engine(c).decide(msg("hello how are you"), now, 600) { Detected("en", 0.95f) }
-        assertEquals(Language.EN, (d as Decision.Reply).language)
-        assertTrue(d.text.contains("Test") && d.text.contains("Nudge"))
+        assertEquals("ar", LanguagePicker.pick("هلا", Detected("und", 0f), null, "en"))
+        assertEquals("tr", LanguagePicker.pick("naber, nasılsın", Detected("tr", 0.2f), null, "ar"))
+        // لا هيك ولا هيك: آخر لغة مع هالشخص، وبعدين لغة رسالة المستخدم
+        assertEquals("en", LanguagePicker.pick("ok", null, "en", "ar"))
+        assertEquals("ar", LanguagePicker.pick("ok", null, null, "ar"))
+        // داخل المحرك: القرار فيه لغة المرسل، والنص بلغة رسالة المستخدم (بيترجم بعدين)
+        val c = config { copy(reply = "Busy now, {name} will reply. Send Nudge if urgent.", messageLanguage = "en") }
+        val d = engine(c).decide(msg("hallo wie geht's"), now, 600) { Detected("de", 0.95f) }
+        assertEquals("de", (d as Decision.Reply).language)
+        assertEquals("Busy now, Test will reply. Send Nudge if urgent.", d.text)
+        // ما عرفنا اللغة: منرد بلغة رسالة المستخدم
+        val d2 = engine(c).decide(msg("ok", sender = "Sara"), now, 600, noml)
+        assertEquals("en", (d2 as Decision.Reply).language)
     }
 
     @Test fun nameFallbackWhenEmpty() {
-        val c = Config(name = "")
-        assertTrue(Templates.reply(c, Language.AR).contains("صاحب هذا الرقم"))
-        assertFalse(Templates.reply(c, Language.EN).contains("{name}"))
-        val custom = Config(name = "Ali", replies = mapOf(Language.EN to "Busy, {name} will reply later"))
-        assertEquals("Busy, Ali will reply later", Templates.reply(custom, Language.EN))
+        assertTrue(Templates.reply(Config(name = "")).contains("صاحب الحساب"))
+        val en = Config(name = "", reply = Templates.DEFAULT_REPLY_EN, messageLanguage = "en")
+        assertTrue(Templates.reply(en).contains("the account owner"))
+        assertEquals("Busy, Ali will reply later", Templates.reply(Config(name = "Ali", reply = "Busy, {name} will reply later")))
     }
 }

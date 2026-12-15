@@ -41,13 +41,13 @@ class AutoReplyEngine(
         // كتب Nudge: بعد ردّنا بفترة قصيرة، أو كأول رسالة
         if (NudgeKeyword.contains(msg.text) && nudgeAllowed(sender, now)) {
             val lang = language(msg, sender, detect)
-            return Decision.Nudge(lang, Templates.confirm(config, lang))
+            return Decision.Nudge(lang, Templates.confirm(config))
         }
 
         // 6) رد واحد كل كم ساعة للشخص
         if (!limiter.canReply(sender, now)) return skip(Reason.RATE_LIMITED)
         val lang = language(msg, sender, detect)
-        return Decision.Reply(lang, Templates.reply(config, lang))
+        return Decision.Reply(lang, Templates.reply(config))
     }
 
     /** بعد ما ننفّذ القرار: منسجّل لحتى ما نكرّر. */
@@ -87,7 +87,7 @@ class AutoReplyEngine(
     private fun isEcho(text: String): Boolean {
         val t = Names.normalize(text)
         if (t.isEmpty()) return false
-        return Templates.allRendered(config).any {
+        return Templates.allSent(config).any {
             val n = Names.normalize(it)
             n == t || (t.length >= 20 && (n.startsWith(t) || t.startsWith(n.take(40))))
         }
@@ -104,8 +104,8 @@ class AutoReplyEngine(
         return since <= window || since >= config.rateLimitHours.coerceAtLeast(1) * 3_600_000L
     }
 
-    private fun language(msg: Incoming, sender: String, detect: (String) -> Detected?): Language =
-        LanguagePicker.pick(msg.text, detect(msg.text), state.lastLanguage(sender), config.defaultLanguage)
+    private fun language(msg: Incoming, sender: String, detect: (String) -> Detected?): String =
+        LanguagePicker.pick(msg.text, detect(msg.text), state.lastLanguage(sender), config.messageLanguage)
 
     companion object {
         /** رسائل أقدم من ربع ساعة ما منرد عليها (متلاً لما تشغّل الميزة وعندك رسائل قديمة). */

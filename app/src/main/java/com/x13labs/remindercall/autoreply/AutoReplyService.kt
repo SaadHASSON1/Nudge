@@ -46,7 +46,9 @@ class AutoReplyService : NotificationListenerService() {
                 logOnce(store, msg, "skip", d.reason.name, null, config.dryRun)
             }
             is Decision.Reply -> {
-                val sent = config.dryRun || parsed.replyAction?.let { ReplySender.send(this, it, d.text) } == true
+                val sent = config.dryRun || parsed.replyAction?.let {
+                    ReplySender.send(this, it, ReplyTranslator.translate(this, d.text, config.messageLanguage, d.language))
+                } == true
                 if (sent) engine.record(msg, d, now)
                 logOnce(store, msg, if (sent) "reply" else "failed", null, d.language, config.dryRun)
             }
@@ -55,7 +57,9 @@ class AutoReplyService : NotificationListenerService() {
                     val title = getString(R.string.auto_urgent_from, msg.sender, appLabel(msg.app))
                     // المكالمة بتحكي مين وعلى أي تطبيق، والشاشة بتعرض الرسالة نفسها
                     Ringer.ringNow(this, "$title\n${msg.text}", title)
-                    parsed.replyAction?.let { ReplySender.send(this, it, d.confirmText) }
+                    parsed.replyAction?.let {
+                        ReplySender.send(this, it, ReplyTranslator.translate(this, d.confirmText, config.messageLanguage, d.language))
+                    }
                 }
                 engine.record(msg, d, now)
                 logOnce(store, msg, "nudge", null, d.language, config.dryRun)
@@ -63,13 +67,13 @@ class AutoReplyService : NotificationListenerService() {
         }
     }
 
-    private fun logOnce(store: AutoReplyStore, msg: Incoming, kind: String, reason: String?, lang: Language?, dry: Boolean) {
+    private fun logOnce(store: AutoReplyStore, msg: Incoming, kind: String, reason: String?, lang: String?, dry: Boolean) {
         val key = "${msg.conversation}|${msg.time}|$kind|$reason"
         synchronized(logged) {
             if (logged.containsKey(key)) return
             logged[key] = true
         }
-        store.log(AutoReplyStore.Entry(System.currentTimeMillis(), msg.app.name, msg.sender, lang?.code, kind, reason, dry))
+        store.log(AutoReplyStore.Entry(System.currentTimeMillis(), msg.app.name, msg.sender, lang, kind, reason, dry))
     }
 
     private fun appLabel(app: ChatApp) = getString(
