@@ -192,8 +192,53 @@ class SettingsActivity : Activity() {
         }, s / 60, s % 60, true).apply { setTitle(R.string.quiet_from) }.show()
     }
 
+    /** سطر "الرد التلقائي" بيفتح شاشته، وبيبيّن إذا شغّال. */
+    private fun buildAuto() {
+        val group = findViewById<LinearLayout>(R.id.groupAuto)
+        group.removeAllViews()
+        val store = com.x13labs.remindercall.autoreply.AutoReplyStore(this)
+        val status = getString(
+            when {
+                !store.enabled() -> R.string.auto_off
+                store.config().dryRun -> R.string.auto_test
+                else -> R.string.auto_on
+            }
+        )
+        group.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(12), 0, dp(12))
+            addView(LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                addView(TextView(context).apply {
+                    text = getString(R.string.auto_title)
+                    textSize = 17f
+                    setTextColor(getColor(R.color.label))
+                    textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+                })
+                addView(TextView(context).apply {
+                    text = getString(R.string.auto_entry_sub)
+                    textSize = 13f
+                    setTextColor(getColor(R.color.label2))
+                    textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+                })
+            })
+            addView(TextView(context).apply {
+                text = "$status  ›"
+                textSize = 15f
+                setTextColor(getColor(R.color.label2))
+                setPadding(dp(12), 0, 0, 0)
+            })
+            setOnClickListener {
+                startActivity(Intent(this@SettingsActivity, com.x13labs.remindercall.autoreply.AutoReplyActivity::class.java))
+            }
+        })
+    }
+
     override fun onResume() {
         super.onResume()
+        buildAuto()
         // إذا سكّرت إذن المايك من الإعدادات، الأوامر بالصوت بتطفى
         if (Prefs.get(this, Prefs.VOICE) && !micOk()) switches[Prefs.VOICE]?.isChecked = false
     }

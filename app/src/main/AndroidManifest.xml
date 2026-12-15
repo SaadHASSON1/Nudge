@@ -15,6 +15,7 @@
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />                <!-- الأوامر بالصوت بالمكالمة -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />    <!-- يثبّت التحديثات -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />               <!-- الرد التلقائي: لجهات الاتصال بس -->
 
     <!-- التعرّف على الكلام تبع التلفون (أندرويد 11+ بيطلب هالتصريح) -->
     <queries>
@@ -47,6 +48,25 @@
         <activity
             android:name=".SettingsActivity"
             android:exported="false" />
+
+        <!-- الرد التلقائي على واتساب وتلغرام -->
+        <activity
+            android:name=".autoreply.AutoReplyActivity"
+            android:exported="false" />
+
+        <!-- بيقرا إشعارات واتساب وتلغرام (بس إذا عطيته الإذن)، وبيرد من زر الرد -->
+        <service
+            android:name=".autoreply.AutoReplyService"
+            android:exported="true"
+            android:label="@string/auto_title"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.notification.default_filter_types"
+                android:value="conversations|alerting" />
+        </service>
 
         <!-- شاشة المكالمة -->
         <activity

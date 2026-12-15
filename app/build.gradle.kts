@@ -20,6 +20,9 @@ android {
         // لتشغّل سيرفرك الخاص: ./gradlew assembleRelease -PnudgeServer=https://...
         val server = (project.findProperty("nudgeServer") as String?) ?: "https://reminder-call.basira-app.workers.dev"
         buildConfigField("String", "NUDGE_SERVER", "\"$server\"")
+
+        // معالجات التلفونات بس (بلا نسخ المحاكيات x86)
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 
     buildFeatures {
@@ -42,7 +45,10 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // بيشيل الكود اللي ما منستعمله من المكتبات، فالتطبيق بيصغر كتير
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             if (keystoreFile.exists()) signingConfig = signingConfigs.getByName("release")
         }
     }
@@ -57,5 +63,7 @@ android {
 
 dependencies {
     implementation("com.google.firebase:firebase-messaging:24.1.0")
+    // الرد التلقائي: معرفة لغة الرسالة جوّا التلفون (النموذج جوّا التطبيق، بلا نت)
+    implementation("com.google.mlkit:language-id:17.0.6")
     testImplementation("junit:junit:4.13.2")
 }
