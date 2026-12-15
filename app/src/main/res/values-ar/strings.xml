@@ -240,4 +240,8 @@
     <string name="opt_bypass_dnd">يرن حتى مع عدم الإزعاج</string>
     <string name="opt_bypass_dnd_sub">يوقف «عدم الإزعاج» فقط أثناء رنين Nudge، ثم يعيده كما كان.</string>
     <string name="dnd_allow_toast">اسمح لـ Nudge في القائمة ليتمكن من الرنين أثناء «عدم الإزعاج».</string>
+    <string name="widget_desc">مكالمتك القادمة من Nudge ووضع الدراسة.</string>
+    <string name="widget_study_on">● وضع الدراسة: يعمل</string>
+    <string name="widget_study_off">○ وضع الدراسة: متوقف</string>
+    <string name="widget_study_test">● وضع الدراسة: تجربة</string>
 </resources>

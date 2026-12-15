@@ -233,4 +233,8 @@
     <string name="opt_bypass_dnd">Ring even in Do Not Disturb</string>
     <string name="opt_bypass_dnd_sub">Turns Do Not Disturb off only while Nudge rings, then puts it back as it was.</string>
     <string name="dnd_allow_toast">Allow Nudge in the list so it can ring during Do Not Disturb.</string>
+    <string name="widget_desc">Your next Nudge call and study mode.</string>
+    <string name="widget_study_on">● Study mode: on</string>
+    <string name="widget_study_off">○ Study mode: off</string>
+    <string name="widget_study_test">● Study mode: test</string>
 </resources>

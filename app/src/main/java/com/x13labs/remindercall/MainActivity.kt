@@ -84,6 +84,7 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         useMaxRefreshRate()
         setContentView(R.layout.activity_main)
+        window.decorView.post { openAddFrom(intent) }
 
         txtHeroLabel = findViewById(R.id.txtHeroLabel)
         txtHeroTime = findViewById(R.id.txtHeroTime)
@@ -125,6 +126,18 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.txtTitle).setOnLongClickListener { addTestCall(); true }
 
         CallNotification.createChannel(this)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        openAddFrom(intent)
+    }
+
+    /** زر ＋ بالويدجيت بيفتح التطبيق على بطاقة تذكير جديد. */
+    private fun openAddFrom(intent: Intent?) {
+        if (intent?.getBooleanExtra(EXTRA_ADD, false) != true) return
+        intent.removeExtra(EXTRA_ADD)
+        if (cardAdd.visibility != View.VISIBLE) toggleAdd()
     }
 
     override fun onResume() {
@@ -613,6 +626,7 @@ class MainActivity : Activity() {
     private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
 
     companion object {
+        const val EXTRA_ADD = "open_add"
         private const val REQ_PERMS = 42
         private const val REQ_MIC = 43
     }

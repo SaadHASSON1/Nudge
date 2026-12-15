@@ -50,7 +50,11 @@ class AutoReplyStore(context: Context) {
     }
 
     fun bool(key: String, default: Boolean) = cfg.getBoolean(key, default)
-    fun setBool(key: String, v: Boolean) = cfg.edit().putBoolean(key, v).apply()
+    fun setBool(key: String, v: Boolean) {
+        cfg.edit().putBoolean(key, v).commit()
+        // الويدجيت بيبيّن وضع الدراسة والتجربة
+        if (key == K_ENABLED || key == K_DRY) com.x13labs.remindercall.NudgeWidget.refresh(app)
+    }
     fun int(key: String, default: Int) = cfg.getInt(key, default)
     fun setInt(key: String, v: Int) = cfg.edit().putInt(key, v).apply()
     fun string(key: String) = cfg.getString(key, "").orEmpty()

@@ -27,6 +27,7 @@ object ReminderStore {
             .forEach { arr.put(it.toJson()) }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit().putString(KEY, arr.toString()).commit()
+        NudgeWidget.refresh(context) // الويدجيت بيبيّن المكالمة الجاية
     }
 
     @Synchronized
