@@ -14,7 +14,12 @@ npx wrangler kv key put --binding REMINDERS --remote app:latest "{\"versionCode\
 cd ..
 # منتأكد إنو السيرفر صار عم يعطي النسخة الجديدة، وإلا منوقف قبل GitHub
 SERVER=$(grep -o 'https://[a-z0-9.-]*workers.dev' app/build.gradle.kts | head -1)
-LIVE=$(curl -s "$SERVER/app/latest" | grep -o '"versionCode":[0-9]*' | grep -o '[0-9]*')
+# Cloudflare KV بياخد شوية ثواني (لحد دقيقة) لحتى يبيّن الجديد، فمنستنى لحد دقيقتين
+for i in $(seq 1 24); do
+  LIVE=$(curl -s "$SERVER/app/latest" | grep -o '"versionCode":[0-9]*' | grep -o '[0-9]*')
+  [ "$LIVE" = "$CODE" ] && break
+  sleep 5
+done
 if [ "$LIVE" != "$CODE" ]; then echo "ERROR: the server still serves versionCode $LIVE, not $CODE. Nothing published on GitHub."; exit 1; fi
 cp "$APK" "/tmp/Nudge-v$NAME.apk"
 gh release create "v$NAME" "/tmp/Nudge-v$NAME.apk" --title "Nudge $NAME" --notes "${NOTES:-Nudge $NAME}"
