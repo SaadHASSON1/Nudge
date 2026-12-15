@@ -12,6 +12,8 @@
  *   d:<secret>             الجهاز: { token, tz }
  *   r:<secret>:<id>        تذكير لسا ما رن (بينمحى لحالو بعد وقته بساعة)
  *   rl:<ip>:<ساعة>         عدّاد التسجيل لكل IP
+ *   app:latest             آخر نسخة من التطبيق: { versionCode, versionName, apk }
+ *   app:apk                ملف التثبيت نفسه (بينرفع بـ scripts/publish-update.sh)
  *
  * ما منخزّن أسماء ولا أرقام ولا حسابات. بس رمز Firebase تبع الجهاز ومنطقتو الزمنية،
  * ونص التذكير لحتى يرن.
@@ -78,6 +80,25 @@ export default {
     const path = url.pathname;
 
     if (!env.REMINDERS) return new Response("Server setup: REMINDERS KV isn't bound", { status: 500 });
+
+    // ── التحديثات: عام، ما فيه أي شي سري ──
+    if (request.method === "GET" && path === "/app/latest") {
+      const latest = await env.REMINDERS.get("app:latest");
+      return new Response(latest || "{}", {
+        headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+      });
+    }
+    if (request.method === "GET" && path === "/app/nudge.apk") {
+      const apk = await env.REMINDERS.get("app:apk", "arrayBuffer");
+      if (!apk) return new Response("Not found", { status: 404 });
+      return new Response(apk, {
+        headers: {
+          "Content-Type": "application/vnd.android.package-archive",
+          "Content-Disposition": 'attachment; filename="Nudge.apk"',
+          "Cache-Control": "no-store",
+        },
+      });
+    }
 
     // ── التطبيق: تسجيل، تحديث الرمز، حذف ──
     if (request.method === "POST" && path === "/device/register") return register(request, env);

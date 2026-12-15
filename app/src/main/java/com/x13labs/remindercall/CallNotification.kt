@@ -34,8 +34,8 @@ object CallNotification {
             .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
             .build()
-        val channel = NotificationChannel(CHANNEL_ID, "مكالمات التذكير", NotificationManager.IMPORTANCE_HIGH).apply {
-            description = "بيرن متل مكالمة وقت التذكير"
+        val channel = NotificationChannel(CHANNEL_ID, context.getString(R.string.ch_calls), NotificationManager.IMPORTANCE_HIGH).apply {
+            description = context.getString(R.string.ch_calls_desc)
             setSound(ringtone, audio)
             enableVibration(true)
             vibrationPattern = longArrayOf(0, 1000, 1000)
@@ -51,12 +51,8 @@ object CallNotification {
     fun spokenFor(context: Context, id: String, text: String): String {
         if (id.startsWith("claude_")) return text
         val name = Prefs.string(context, Prefs.USER_NAME).trim()
-        val arabic = text.any { it in '\u0600'..'\u06FF' }
-        return if (arabic) {
-            if (name.isEmpty()) "مرحبا، لا تنسى، $text" else "كيفك $name؟ لا تنسى، $text"
-        } else {
-            if (name.isEmpty()) "Hey, don't forget: $text" else "Hey $name, don't forget: $text"
-        }
+        val talk = Lang.speech(context, Lang.hasArabic(text)) // التحية بلغة التذكير
+        return if (name.isEmpty()) talk.getString(R.string.greet, text) else talk.getString(R.string.greet_named, name, text)
     }
 
     fun showIncoming(context: Context, text: String, speak: String) {
@@ -85,7 +81,7 @@ object CallNotification {
     fun showOngoing(context: Context, text: String, speak: String, since: Long) {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         manager.createNotificationChannel(
-            NotificationChannel(ONGOING_CHANNEL_ID, "مكالمة جارية", NotificationManager.IMPORTANCE_LOW).apply {
+            NotificationChannel(ONGOING_CHANNEL_ID, context.getString(R.string.ch_ongoing), NotificationManager.IMPORTANCE_LOW).apply {
                 setSound(null, null)
                 enableVibration(false)
                 lockscreenVisibility = Notification.VISIBILITY_PUBLIC
@@ -110,7 +106,7 @@ object CallNotification {
             builder.setStyle(Notification.CallStyle.forOngoingCall(caller, hangUp))
         } else {
             val icon = Icon.createWithResource(context, R.drawable.ic_call_end)
-            builder.addAction(Notification.Action.Builder(icon, "إنهاء", hangUp).build())
+            builder.addAction(Notification.Action.Builder(icon, context.getString(R.string.end_call), hangUp).build())
         }
         try {
             manager.notify(ONGOING_ID, builder.build())
@@ -127,8 +123,8 @@ object CallNotification {
         ) return
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         manager.createNotificationChannel(
-            NotificationChannel(MISSED_CHANNEL_ID, "مكالمات فايتة", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = "إذا رنّ تذكير وما رديت"
+            NotificationChannel(MISSED_CHANNEL_ID, context.getString(R.string.ch_missed), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = context.getString(R.string.ch_missed_desc)
             }
         )
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -144,15 +140,15 @@ object CallNotification {
         val icon = Icon.createWithResource(context, R.drawable.ic_call)
         val n = Notification.Builder(context, MISSED_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_call)
-            .setContentTitle("مكالمة فايتة من $CALLER_NAME")
+            .setContentTitle(context.getString(R.string.missed_title, CALLER_NAME))
             .setContentText(text)
             .setStyle(Notification.BigTextStyle().bigText(text))
             .setCategory(Notification.CATEGORY_MISSED_CALL)
             .setColor(context.getColor(R.color.primary))
             .setContentIntent(callBack)
             .setAutoCancel(true)
-            .addAction(Notification.Action.Builder(icon, "رجّع اتصل", callBack).build())
-            .addAction(Notification.Action.Builder(icon, "بعد ربع ساعة", snooze).build())
+            .addAction(Notification.Action.Builder(icon, context.getString(R.string.call_back), callBack).build())
+            .addAction(Notification.Action.Builder(icon, context.getString(R.string.in_15_min), snooze).build())
             .build()
         manager.notify(MISSED_ID, n)
     }
@@ -176,7 +172,7 @@ object CallNotification {
         val builder = Notification.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_call)
             .setContentTitle(CALLER_NAME)
-            .setContentText("مكالمة تذكير")
+            .setContentText(context.getString(R.string.reminder_call))
             .setCategory(Notification.CATEGORY_CALL)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setOngoing(true)
@@ -189,8 +185,8 @@ object CallNotification {
             builder.setStyle(Notification.CallStyle.forIncomingCall(caller, decline, answer))
         } else {
             val icon = Icon.createWithResource(context, R.drawable.ic_call)
-            builder.addAction(Notification.Action.Builder(icon, "رفض", decline).build())
-            builder.addAction(Notification.Action.Builder(icon, "رد", answer).build())
+            builder.addAction(Notification.Action.Builder(icon, context.getString(R.string.decline), decline).build())
+            builder.addAction(Notification.Action.Builder(icon, context.getString(R.string.answer), answer).build())
         }
 
         val notification = builder.build()

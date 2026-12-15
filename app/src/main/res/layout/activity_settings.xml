@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:background="@color/bg"
     android:fitsSystemWindows="true"
-    android:layoutDirection="rtl">
+    android:layoutDirection="locale">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -22,7 +22,7 @@
             android:layout_height="44dp"
             android:background="?android:attr/selectableItemBackground"
             android:gravity="center_vertical"
-            android:text="‹ رجوع"
+            android:text="@string/back"
             android:textColor="@color/blue"
             android:textSize="17sp" />
 
@@ -30,7 +30,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="الإعدادات"
+            android:text="@string/settings"
             android:textAlignment="viewStart"
             android:textColor="@color/label"
             android:textSize="34sp"
@@ -54,12 +54,12 @@
             android:layout_marginTop="8dp"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:text="بـ Claude: الإعدادات ← Connectors ← Add custom connector، والصق الرابط. الرابط إلك لحالك، لا تشاركه مع حدا."
+            android:text="@string/claude_help"
             android:textAlignment="viewStart"
             android:textColor="@color/label2"
             android:textSize="13sp" />
 
-        <TextView style="@style/SectionHeader" android:text="المكالمة" />
+        <TextView style="@style/SectionHeader" android:text="@string/section_call" />
 
         <LinearLayout
             android:id="@+id/groupCall"
@@ -70,7 +70,7 @@
             android:paddingStart="16dp"
             android:paddingEnd="16dp" />
 
-        <TextView style="@style/SectionHeader" android:text="ميزات" />
+        <TextView style="@style/SectionHeader" android:text="@string/section_features" />
 
         <LinearLayout
             android:id="@+id/groupFeatures"
@@ -88,7 +88,7 @@
             android:layout_marginTop="8dp"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:text="لتجرّب مكالمة: اضغط مطوّل على كلمة Nudge بالشاشة الرئيسية، وبترن بعد 10 ثواني."
+            android:text="@string/settings_footer"
             android:textAlignment="viewStart"
             android:textColor="@color/label2"
             android:textSize="13sp" />

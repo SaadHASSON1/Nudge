@@ -14,6 +14,7 @@
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />       <!-- بيبدّل بين السماعة والمكبّر -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />                <!-- الأوامر بالصوت بالمكالمة -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />    <!-- يثبّت التحديثات -->
 
     <!-- التعرّف على الكلام تبع التلفون (أندرويد 11+ بيطلب هالتصريح) -->
     <queries>
@@ -28,6 +29,7 @@
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
+        android:localeConfig="@xml/locales_config"
         android:supportsRtl="true"
         android:theme="@style/Theme.ReminderCall">
 

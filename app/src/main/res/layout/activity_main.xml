@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:background="@color/bg"
     android:fitsSystemWindows="true"
-    android:layoutDirection="rtl"
+    android:layoutDirection="locale"
     android:overScrollMode="always">
 
     <LinearLayout
@@ -34,7 +34,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Nudge"
+                android:text="@string/app_name"
                 android:textColor="@color/label"
                 android:textSize="34sp"
                 android:textStyle="bold" />
@@ -45,7 +45,7 @@
                 android:layout_height="40dp"
                 android:layout_marginEnd="10dp"
                 android:background="@drawable/bg_round_tinted"
-                android:contentDescription="الإعدادات"
+                android:contentDescription="@string/settings"
                 android:padding="9dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_settings"
@@ -56,12 +56,34 @@
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:background="@drawable/bg_round_tinted"
-                android:contentDescription="تذكير جديد"
+                android:contentDescription="@string/new_reminder"
                 android:src="@drawable/ic_add"
                 android:tint="@color/blue" />
         </LinearLayout>
 
         <!-- لما في شي ناقص بس -->
+        <!-- تحديث جديد: بيبيّن بس إذا في نسخة أحدث على السيرفر -->
+        <LinearLayout
+            android:id="@+id/cardUpdate"
+            style="@style/Card"
+            android:layout_marginTop="16dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/txtUpdate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/label"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnUpdate"
+                style="@style/BtnPrimary"
+                android:layout_marginTop="12dp"
+                android:text="@string/update_button" />
+        </LinearLayout>
+
         <LinearLayout
             android:id="@+id/cardStatus"
             style="@style/Card"
@@ -80,7 +102,7 @@
                 android:id="@+id/btnSetup"
                 style="@style/BtnTinted"
                 android:layout_marginTop="12dp"
-                android:text="صلّح" />
+                android:text="@string/fix" />
         </LinearLayout>
 
         <!-- تذكير جديد: مخفي لحتى تضغط ＋ -->
@@ -94,7 +116,7 @@
                 android:id="@+id/btnMic"
                 style="@style/BtnTinted"
                 android:layout_marginBottom="10dp"
-                android:text="🎙  قول التذكير بصوتك" />
+                android:text="@string/voice_add_button" />
 
             <EditText
                 android:id="@+id/edtText"
@@ -102,7 +124,7 @@
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_input"
                 android:gravity="start|top"
-                android:hint="شو بدك ينحكالك؟"
+                android:hint="@string/reminder_hint"
                 android:inputType="textMultiLine|textCapSentences"
                 android:minHeight="52dp"
                 android:padding="14dp"
@@ -114,19 +136,19 @@
                 android:id="@+id/btnPickTime"
                 style="@style/BtnTinted"
                 android:layout_marginTop="10dp"
-                android:text="اختار اليوم والساعة" />
+                android:text="@string/pick_time" />
 
             <Button
                 android:id="@+id/btnRepeat"
                 style="@style/BtnTinted"
                 android:layout_marginTop="10dp"
-                android:text="↻  مرة وحدة" />
+                android:text="↻" />
 
             <Button
                 android:id="@+id/btnAdd"
                 style="@style/BtnPrimary"
                 android:layout_marginTop="10dp"
-                android:text="أضف" />
+                android:text="@string/add" />
         </LinearLayout>
 
         <!-- المكالمة الجاية -->
@@ -184,7 +206,7 @@
         <TextView
             android:id="@+id/hdrLater"
             style="@style/SectionHeader"
-            android:text="بعدين" />
+            android:text="@string/later" />
 
         <LinearLayout
             android:id="@+id/listContainer"

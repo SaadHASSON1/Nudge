@@ -197,9 +197,9 @@ class CallActivity : Activity(), TextToSpeech.OnInitListener {
         handler.post(ticker)
 
         // الأزرار: يسار "مكبّر"، بالنص "إنهاء" أحمر، يمين "عيد"
-        swapButton(btnLeft, lblLeft, if (speakerOn) R.drawable.circle_white else R.drawable.circle_glass, R.drawable.ic_speaker, "مكبّر")
+        swapButton(btnLeft, lblLeft, if (speakerOn) R.drawable.circle_white else R.drawable.circle_glass, R.drawable.ic_speaker, getString(R.string.speaker))
         if (speakerOn) btnLeft.imageTintList = ColorStateList.valueOf(0xFF111111.toInt())
-        swapButton(btnRight, lblRight, R.drawable.circle_glass, R.drawable.ic_replay, "عيد")
+        swapButton(btnRight, lblRight, R.drawable.circle_glass, R.drawable.ic_replay, getString(R.string.repeat))
         colMid.visibility = View.VISIBLE
         colMid.alpha = 0f
         colMid.scaleX = 0.6f
@@ -271,7 +271,10 @@ class CallActivity : Activity(), TextToSpeech.OnInitListener {
         audio.mode = AudioManager.MODE_NORMAL
     }
 
-    private val arabic get() = spoken.any { it in '\u0600'..'\u06FF' }
+    private val arabic get() = Lang.hasArabic(spoken)
+
+    /** الجمل اللي بيحكيها بالمكالمة بتكون بلغة التذكير نفسه. */
+    private val talk get() = Lang.speech(this, arabic)
 
     private fun speak() = say(spoken, UTT_REMINDER)
 
@@ -284,7 +287,7 @@ class CallActivity : Activity(), TextToSpeech.OnInitListener {
         val ar = sentence.any { it in '\u0600'..'\u06FF' }
         val result = engine.setLanguage(if (ar) Locale.forLanguageTag("ar") else Locale.getDefault())
         if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
-            Toast.makeText(this, "صوت هاللغة مو منزّل. نزّلو من إعدادات تحويل النص لكلام", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, R.string.tts_missing, Toast.LENGTH_LONG).show()
         }
         engine.setSpeechRate(if (Prefs.get(this, Prefs.SLOW)) 0.85f else 1f)
         engine.speak(sentence, TextToSpeech.QUEUE_FLUSH, null, id)
@@ -339,8 +342,7 @@ class CallActivity : Activity(), TextToSpeech.OnInitListener {
 
     private fun showListening(on: Boolean) {
         if (on) {
-            txtListen.text = if (arabic) "عم اسمعك… «ذكّرني بعد ربع ساعة» · «عيد» · «خلص»"
-            else "Listening… “remind me in 15 minutes” · “repeat” · “done”"
+            txtListen.text = talk.getString(R.string.listening_hint)
             if (txtListen.visibility != View.VISIBLE) {
                 txtListen.alpha = 0f
                 txtListen.visibility = View.VISIBLE
@@ -385,18 +387,13 @@ class CallActivity : Activity(), TextToSpeech.OnInitListener {
         when (cmd) {
             is VoiceCommands.Command.Snooze -> {
                 snooze(cmd.minutes)
-                val label = VoiceCommands.minutesLabel(cmd.minutes)
-                say(if (arabic) "تمام، برجع بتصل فيك بعد $label." else "Okay, I'll call you again in ${cmd.minutes} minutes.", UTT_BYE)
+                say(talk.getString(R.string.say_snooze, VoiceCommands.minutesLabel(cmd.minutes, arabic)), UTT_BYE)
             }
             VoiceCommands.Command.Repeat -> { timesSaid = 1; speak() }
-            VoiceCommands.Command.Done -> say(if (arabic) "تمام، يلا باي." else "Great, bye.", UTT_BYE)
+            VoiceCommands.Command.Done -> say(talk.getString(R.string.say_bye), UTT_BYE)
             VoiceCommands.Command.Unknown ->
                 if (++misses <= 2) {
-                    say(
-                        if (arabic) "ما فهمت عليك. قول: ذكّرني بعد ربع ساعة، أو عيد، أو خلص."
-                        else "Sorry, say: remind me in 15 minutes, repeat, or done.",
-                        UTT_HINT,
-                    )
+                    say(talk.getString(R.string.say_hint), UTT_HINT)
                 }
         }
     }
@@ -406,7 +403,7 @@ class CallActivity : Activity(), TextToSpeech.OnInitListener {
     override fun onInit(status: Int) {
         ttsReady = status == TextToSpeech.SUCCESS
         if (!ttsReady) {
-            Toast.makeText(this, "محرك الصوت ما اشتغل", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, R.string.tts_failed, Toast.LENGTH_LONG).show()
             return
         }
         // صوت "مكالمة": بيطلع من السماعة أو المكبّر حسب الاختيار

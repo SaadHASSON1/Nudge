@@ -25,21 +25,25 @@ class SettingsActivity : Activity() {
 
     private class Option(val key: String, val title: String, val subtitle: String)
 
-    private val callOptions = listOf(
-        Option(Prefs.VOICE, "الأوامر بالصوت", "بعد ما يخلص الكلام بيسمعك: «ذكّرني بعد ربع ساعة»، «عيد»، أو «خلص»."),
-        Option(Prefs.CALL_BACK, "يرجع يتصل إذا ما رديت", "بعد ${Prefs.CALL_BACK_MINUTES} دقايق، لمرتين بالكتير. إذا رفضت بإيدك ما بيرجع."),
-        Option(Prefs.SPEAKER, "يبلّش عالمكبّر", "بدل سماعة الأدن. فيك تبدّل خلال المكالمة."),
-        Option(Prefs.TWICE, "يقول الجملة مرتين", "مفيد إذا كنت مشغول وما انتبهت أول مرة."),
-        Option(Prefs.SLOW, "حكي أبطأ", "الصوت بيحكي أبطأ شوي وأوضح."),
-    )
+    private val callOptions by lazy {
+        listOf(
+            Option(Prefs.VOICE, getString(R.string.opt_voice), getString(R.string.opt_voice_sub)),
+            Option(Prefs.CALL_BACK, getString(R.string.opt_callback), getString(R.string.opt_callback_sub)),
+            Option(Prefs.SPEAKER, getString(R.string.opt_speaker), getString(R.string.opt_speaker_sub)),
+            Option(Prefs.TWICE, getString(R.string.opt_twice), getString(R.string.opt_twice_sub)),
+            Option(Prefs.SLOW, getString(R.string.opt_slow), getString(R.string.opt_slow_sub)),
+        )
+    }
 
-    private val featureOptions = listOf(
-        Option(Prefs.REPEAT, "تذكيرات بتتكرر", "كل يوم، أيام الدوام، أو أيام بتختارها. متل الدوا أو الدراسة."),
-        Option(Prefs.MISSED, "إشعار المكالمة الفايتة", "إذا ما رديت، بيضل إشعار فيه «رجّع اتصل» و«بعد ربع ساعة»."),
-        Option(Prefs.EDIT, "تعديل التذكير", "كبسة على التذكير بتعطيك «تعديل» للوقت أو الجملة."),
-        Option(Prefs.VOICE_ADD, "تضيف تذكير بصوتك", "بتكبس المايك وبتقول: «ذكّرني بكرا الساعة 6 المسا ادرس»."),
-        Option(Prefs.QUIET, "ساعات الهدوء", ""),
-    )
+    private val featureOptions by lazy {
+        listOf(
+            Option(Prefs.REPEAT, getString(R.string.opt_repeat), getString(R.string.opt_repeat_sub)),
+            Option(Prefs.MISSED, getString(R.string.opt_missed), getString(R.string.opt_missed_sub)),
+            Option(Prefs.EDIT, getString(R.string.opt_edit), getString(R.string.opt_edit_sub)),
+            Option(Prefs.VOICE_ADD, getString(R.string.opt_voice_add), getString(R.string.opt_voice_add_sub)),
+            Option(Prefs.QUIET, getString(R.string.opt_quiet), ""),
+        )
+    }
     private var quietSubtitle: TextView? = null
 
     private val switches = mutableMapOf<String, Switch>()
@@ -76,19 +80,20 @@ class SettingsActivity : Activity() {
         val connected = Push.isConnected(this)
 
         claudeStatus = TextView(this).apply {
-            text = if (connected) "مربوط ✓ رابطك جاهز" else "لسا مو مربوط. ${Push.problem}".trim()
+            text = if (connected) getString(R.string.claude_connected)
+                else (getString(R.string.claude_not_connected) + " " + Push.problem).trim()
             textSize = 15f
             setTextColor(getColor(if (connected) R.color.green else R.color.label2))
             textAlignment = View.TEXT_ALIGNMENT_VIEW_START
             setPadding(0, dp(12), 0, dp(4))
         }
         group.addView(claudeStatus)
-        group.addView(actionRow(if (connected) "انسخ رابط Claude" else "اربط هلق") {
+        group.addView(actionRow(getString(if (connected) R.string.copy_link else R.string.connect_now)) {
             if (Push.isConnected(this)) copyLink() else reconnect()
         })
         if (connected) {
             group.addView(separator())
-            group.addView(actionRow("رابط جديد", destructive = true) { confirmNewLink() })
+            group.addView(actionRow(getString(R.string.new_link), destructive = true) { confirmNewLink() })
         }
         group.addView(separator())
         group.addView(nameRow())
@@ -99,27 +104,27 @@ class SettingsActivity : Activity() {
         if (url.isEmpty()) return
         val cm = getSystemService(ClipboardManager::class.java)
         cm.setPrimaryClip(ClipData.newPlainText("Nudge", url))
-        Toast.makeText(this, "نسخت الرابط. الصقه بـ Claude.", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, R.string.link_copied, Toast.LENGTH_SHORT).show()
     }
 
     private fun reconnect() {
-        claudeStatus?.text = "عم إربط…"
+        claudeStatus?.text = getString(R.string.connecting)
         Push.resetLink(this) { ok -> runOnUiThread { buildClaude(); if (ok) copyLink() } }
     }
 
     private fun confirmNewLink() {
         AlertDialog.Builder(this)
-            .setTitle("رابط جديد؟")
-            .setMessage("الرابط القديم رح يوقف، ولازم تحط الجديد بـ Claude بدالو. استعملها إذا حدا شاف رابطك.")
-            .setPositiveButton("رابط جديد") { _, _ -> reconnect() }
-            .setNegativeButton("لا", null)
+            .setTitle(R.string.new_link_title)
+            .setMessage(R.string.new_link_msg)
+            .setPositiveButton(R.string.new_link) { _, _ -> reconnect() }
+            .setNegativeButton(R.string.no, null)
             .show()
     }
 
     private fun nameRow(): View {
         val input = EditText(this).apply {
             setText(Prefs.string(context, Prefs.USER_NAME))
-            hint = "اختياري"
+            hint = getString(R.string.optional)
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
             isSingleLine = true
             background = null
@@ -136,7 +141,7 @@ class SettingsActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(0, dp(4), 0, dp(4))
             addView(TextView(context).apply {
-                text = "اسمك"
+                text = getString(R.string.your_name)
                 textSize = 17f
                 setTextColor(getColor(R.color.label))
                 setPadding(0, 0, dp(12), 0)
@@ -168,9 +173,10 @@ class SettingsActivity : Activity() {
     }
 
     private fun updateQuietSubtitle() {
-        val s = QuietHours.format(Prefs.int(this, Prefs.QUIET_START))
-        val e = QuietHours.format(Prefs.int(this, Prefs.QUIET_END))
-        quietSubtitle?.text = "ما بيرن من $s لـ $e، بيأجّل لآخرها. اكبس هون لتغيّر الوقت."
+        val ar = Lang.isArabic(this)
+        val s = QuietHours.format(Prefs.int(this, Prefs.QUIET_START), ar)
+        val e = QuietHours.format(Prefs.int(this, Prefs.QUIET_END), ar)
+        quietSubtitle?.text = getString(R.string.quiet_sub, s, e)
     }
 
     /** ساعات الهدوء: من وإيمتى. */
@@ -182,8 +188,8 @@ class SettingsActivity : Activity() {
                 Prefs.setInt(this, Prefs.QUIET_START, h1 * 60 + m1)
                 Prefs.setInt(this, Prefs.QUIET_END, h2 * 60 + m2)
                 updateQuietSubtitle()
-            }, e / 60, e % 60, true).apply { setTitle("لإيمتى؟") }.show()
-        }, s / 60, s % 60, true).apply { setTitle("من إيمتى؟") }.show()
+            }, e / 60, e % 60, true).apply { setTitle(R.string.quiet_to) }.show()
+        }, s / 60, s % 60, true).apply { setTitle(R.string.quiet_from) }.show()
     }
 
     override fun onResume() {
@@ -246,7 +252,7 @@ class SettingsActivity : Activity() {
         if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) return
         switches[Prefs.VOICE]?.isChecked = false
         if (!shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)) {
-            Toast.makeText(this, "فعّل إذن المايك من الإعدادات", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.enable_mic_settings, Toast.LENGTH_SHORT).show()
             startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
         }
     }

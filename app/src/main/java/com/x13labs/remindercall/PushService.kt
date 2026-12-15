@@ -46,7 +46,7 @@ class PushService : FirebaseMessagingService() {
         AlarmScheduler.cancel(this, reminder)
         ReminderStore.remove(this, id)
         Push.notifyChanged(this)
-        showNote("ألغيت التذكير", reminder.text, id.hashCode())
+        showNote(getString(R.string.reminder_cancelled), reminder.text, id.hashCode())
     }
 
     override fun onNewToken(token: String) {
@@ -55,13 +55,13 @@ class PushService : FirebaseMessagingService() {
 
     private fun showAdded(time: Long, text: String) {
         val clock = SimpleDateFormat("HH:mm", Locale.US).format(Date(time))
-        showNote("رح اتصل فيك الساعة $clock", text, time.hashCode())
+        showNote(getString(R.string.will_call_at, clock), text, time.hashCode())
     }
 
     private fun showNote(title: String, text: String, notifId: Int) {
         val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         nm.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, "تذكيرات جديدة من Claude", NotificationManager.IMPORTANCE_DEFAULT)
+            NotificationChannel(CHANNEL_ID, getString(R.string.ch_updates), NotificationManager.IMPORTANCE_DEFAULT)
         )
         val open = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE

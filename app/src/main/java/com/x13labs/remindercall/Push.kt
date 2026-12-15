@@ -56,7 +56,7 @@ object Push {
                     }
                 }
                 if (client == null) {
-                    problem = "ملف google-services.json مو لهالتطبيق (${app.packageName})"
+                    problem = app.getString(R.string.err_gs_wrong_app, app.packageName)
                     return
                 }
                 val options = FirebaseOptions.Builder()
@@ -67,10 +67,10 @@ object Push {
                     .build()
                 FirebaseApp.initializeApp(app, options)
             } catch (e: FileNotFoundException) {
-                problem = "حط ملف google-services.json بمجلد app/src/main/assets"
+                problem = app.getString(R.string.err_gs_missing)
                 return
             } catch (e: Exception) {
-                problem = "ملف google-services.json فيه مشكلة: ${e.message}"
+                problem = app.getString(R.string.err_gs_bad, e.message.orEmpty())
                 return
             }
         }
@@ -102,7 +102,7 @@ object Push {
             val token = if (task.isSuccessful) task.result else null
             if (token.isNullOrEmpty()) {
                 working = false
-                problem = "ما قدرت وصل لـ Firebase. تأكد من النت."
+                problem = app.getString(R.string.err_firebase)
                 notifyChanged(app)
                 onDone?.invoke(false)
                 return@addOnCompleteListener
@@ -117,7 +117,7 @@ object Push {
                     // ما عاد في داعي للموضوع المشترك تبع النسخ القديمة
                     runCatching { FirebaseMessaging.getInstance().unsubscribeFromTopic(OLD_TOPIC) }
                 } else {
-                    problem = "ما قدرت وصل للسيرفر. تأكد من النت."
+                    problem = app.getString(R.string.err_server)
                 }
                 working = false
                 notifyChanged(app)

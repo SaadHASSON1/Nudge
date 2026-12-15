@@ -1,0 +1,104 @@
+package com.x13labs.remindercall
+
+import android.app.DownloadManager
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Environment
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+
+/**
+ * التحديثات: السيرفر عندو ملف صغير فيه آخر نسخة (/app/latest)، وملف التثبيت نفسه (/app/nudge.apk).
+ * التطبيق بيشيّك لما تفتحه (مرة كل 12 ساعة بالكتير). إذا في نسخة أحدث، بتطلع بطاقة بالشاشة الرئيسية.
+ * أندرويد بيتأكد لحالو إنو التحديث موقّع بنفس المفتاح، فما حدا بيقدر يبدّله بنسخة مزوّرة.
+ */
+object Updater {
+    data class Latest(val versionCode: Int, val versionName: String, val apkUrl: String)
+
+    private const val PREFS = "updater"
+    private const val CHECK_EVERY_MS = 12 * 60 * 60 * 1000L
+
+    private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    /** آخر نسخة عرفنا فيها، إذا أحدث من اللي منزّلة. */
+    fun available(context: Context): Latest? {
+        val p = prefs(context)
+        val code = p.getInt("code", 0)
+        if (code <= BuildConfig.VERSION_CODE) return null
+        return Latest(code, p.getString("name", "").orEmpty(), p.getString("url", "").orEmpty())
+    }
+
+    /** بيسأل السيرفر بالخلفية، وبينادي onFound إذا في نسخة أحدث. */
+    fun check(context: Context, force: Boolean = false, onFound: () -> Unit) {
+        val app = context.applicationContext
+        val p = prefs(app)
+        val now = System.currentTimeMillis()
+        if (!force && now - p.getLong("checked", 0) < CHECK_EVERY_MS) return
+        p.edit().putLong("checked", now).apply()
+        Thread {
+            val json = runCatching {
+                val conn = URL(BuildConfig.NUDGE_SERVER + "/app/latest").openConnection() as HttpURLConnection
+                conn.connectTimeout = 10_000
+                conn.readTimeout = 10_000
+                val text = conn.inputStream.bufferedReader().use { it.readText() }
+                conn.disconnect()
+                JSONObject(text)
+            }.getOrNull() ?: return@Thread
+            val code = json.optInt("versionCode")
+            if (code <= 0) return@Thread
+            val url = json.optString("apk").let { if (it.startsWith("http")) it else BuildConfig.NUDGE_SERVER + it }
+            p.edit().putInt("code", code).putString("name", json.optString("versionName")).putString("url", url).apply()
+            if (code > BuildConfig.VERSION_CODE) onFound()
+        }.start()
+    }
+
+    /** بيبلّش تنزيل التحديث. التثبيت بيصير بـ install() لما يخلص. */
+    fun download(context: Context, latest: Latest): Long {
+        val dm = context.getSystemService(DownloadManager::class.java)
+        val req = DownloadManager.Request(Uri.parse(latest.apkUrl))
+            .setTitle("Nudge ${latest.versionName}")
+            .setMimeType(APK_MIME)
+            .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
+            .setDestinationInExternalFilesDir(context, Environment.DIRECTORY_DOWNLOADS, "nudge-${latest.versionCode}.apk")
+        val id = dm.enqueue(req)
+        prefs(context).edit().putLong("download", id).putInt("downloadCode", latest.versionCode).apply()
+        return id
+    }
+
+    /** التنزيل اللي بلّش لهالنسخة بالذات، أو -1. */
+    fun downloadId(context: Context, latest: Latest): Long {
+        val p = prefs(context)
+        return if (p.getInt("downloadCode", 0) == latest.versionCode) p.getLong("download", -1) else -1
+    }
+
+    enum class State { RUNNING, DONE, FAILED }
+
+    fun state(context: Context, id: Long): State {
+        if (id < 0) return State.FAILED
+        val dm = context.getSystemService(DownloadManager::class.java)
+        dm.query(DownloadManager.Query().setFilterById(id)).use { c ->
+            if (!c.moveToFirst()) return State.FAILED
+            return when (c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))) {
+                DownloadManager.STATUS_SUCCESSFUL -> State.DONE
+                DownloadManager.STATUS_FAILED -> State.FAILED
+                else -> State.RUNNING
+            }
+        }
+    }
+
+    fun fileUri(context: Context, id: Long): Uri? =
+        context.getSystemService(DownloadManager::class.java).getUriForDownloadedFile(id)
+
+    /** بيفتح شاشة التثبيت تبع أندرويد. */
+    fun install(context: Context, uri: Uri) {
+        context.startActivity(
+            Intent(Intent.ACTION_VIEW)
+                .setDataAndType(uri, APK_MIME)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+    }
+
+    private const val APK_MIME = "application/vnd.android.package-archive"
+}

@@ -49,6 +49,10 @@ class MainActivity : Activity() {
     private lateinit var txtHeroText: TextView
     private lateinit var hero: View
     private lateinit var cardStatus: View
+    private lateinit var cardUpdate: View
+    private lateinit var txtUpdate: TextView
+    private lateinit var btnUpdate: Button
+    private val handler = android.os.Handler(android.os.Looper.getMainLooper())
     private lateinit var cardAdd: View
     private lateinit var btnPlus: ImageButton
     private lateinit var txtStatus: TextView
@@ -64,9 +68,9 @@ class MainActivity : Activity() {
     private var editing: Reminder? = null
     private var recognizer: SpeechRecognizer? = null
 
-    private val arabic = Locale.forLanguageTag("ar-u-nu-latn")
+    private val ar by lazy { Lang.isArabic(this) }
     private val hourFormat = SimpleDateFormat("HH:mm", Locale.US)
-    private val longDay = SimpleDateFormat("EEEE d MMMM", arabic)
+    private val longDay by lazy { SimpleDateFormat("EEEE d MMMM", Lang.dateLocale(this)) }
 
     private val changedReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) = refresh()
@@ -83,6 +87,10 @@ class MainActivity : Activity() {
         txtHeroText = findViewById(R.id.txtHeroText)
         hero = findViewById(R.id.hero)
         cardStatus = findViewById(R.id.cardStatus)
+        cardUpdate = findViewById(R.id.cardUpdate)
+        txtUpdate = findViewById(R.id.txtUpdate)
+        btnUpdate = findViewById(R.id.btnUpdate)
+        btnUpdate.setOnClickListener { startUpdate() }
         cardAdd = findViewById(R.id.cardAdd)
         btnPlus = findViewById(R.id.btnPlus)
         txtStatus = findViewById(R.id.txtStatus)
@@ -118,6 +126,8 @@ class MainActivity : Activity() {
         if (!Push.isConnected(this)) Push.subscribe(this) // بس إذا لسا مو مربوط
         applyFeatures()
         refresh()
+        showUpdate()
+        Updater.check(this) { runOnUiThread { showUpdate() } }
     }
 
     override fun onPause() {
@@ -170,7 +180,7 @@ class MainActivity : Activity() {
             !batteryOk() ->
                 startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, appUri))
 
-            else -> toast("كلشي جاهز ✅")
+            else -> toast(getString(R.string.all_set))
         }
     }
 
@@ -178,14 +188,14 @@ class MainActivity : Activity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == REQ_MIC) {
             if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) listenForReminder()
-            else toast("بدها إذن المايك")
+            else toast(getString(R.string.need_mic))
             return
         }
         permissions.forEachIndexed { i, perm ->
             if (grantResults.getOrNull(i) != PackageManager.PERMISSION_GRANTED &&
                 !shouldShowRequestPermissionRationale(perm)
             ) {
-                toast("فعّل الإذن من الإعدادات")
+                toast(getString(R.string.enable_in_settings))
                 startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
             }
         }
@@ -214,14 +224,14 @@ class MainActivity : Activity() {
         editing = null
         edtText.setText("")
         pickedTime = null
-        btnPickTime.text = "اختار اليوم والساعة"
+        btnPickTime.text = getString(R.string.pick_time)
         setRepeat(0)
-        btnAdd.text = "أضف"
+        btnAdd.text = getString(R.string.add)
     }
 
     private fun setRepeat(mask: Int) {
         repeatMask = mask
-        btnRepeat.text = "↻  " + Repeat.label(mask)
+        btnRepeat.text = "↻  " + Repeat.label(mask, ar)
     }
 
     private fun setPicked(millis: Long) {
@@ -231,21 +241,24 @@ class MainActivity : Activity() {
 
     /** مرة وحدة / كل يوم / أيام الدوام / اختار أيام. */
     private fun pickRepeat() {
-        val choices = arrayOf("مرة وحدة", "كل يوم", "أيام الدوام (الإثنين للجمعة)", "اختار أيام…")
-        AlertDialog.Builder(this).setTitle("يتكرر").setItems(choices) { _, which ->
+        val choices = arrayOf(
+            Repeat.label(0, ar), Repeat.label(Repeat.EVERY_DAY, ar),
+            getString(R.string.repeat_weekdays_long), getString(R.string.repeat_choose_days),
+        )
+        AlertDialog.Builder(this).setTitle(R.string.repeat_title).setItems(choices) { _, which ->
             when (which) {
                 0 -> setRepeat(0)
                 1 -> setRepeat(Repeat.EVERY_DAY)
                 2 -> setRepeat(Repeat.WORK_DAYS)
                 else -> {
-                    val names = Repeat.DAYS.map { it.second }.toTypedArray()
-                    val checked = Repeat.DAYS.map { Repeat.has(repeatMask, it.first) }.toBooleanArray()
-                    AlertDialog.Builder(this).setTitle("أيام التكرار")
+                    val names = Repeat.DAYS.map { Repeat.dayName(it, ar) }.toTypedArray()
+                    val checked = Repeat.DAYS.map { Repeat.has(repeatMask, it) }.toBooleanArray()
+                    AlertDialog.Builder(this).setTitle(R.string.repeat_days_title)
                         .setMultiChoiceItems(names, checked) { _, i, on -> checked[i] = on }
-                        .setPositiveButton("تمام") { _, _ ->
-                            setRepeat(Repeat.DAYS.filterIndexed { i, _ -> checked[i] }.fold(0) { m, d -> m or Repeat.bit(d.first) })
+                        .setPositiveButton(R.string.ok) { _, _ ->
+                            setRepeat(Repeat.DAYS.filterIndexed { i, _ -> checked[i] }.fold(0) { m, d -> m or Repeat.bit(d) })
                         }
-                        .setNegativeButton("إلغاء", null).show()
+                        .setNegativeButton(R.string.cancel, null).show()
                 }
             }
         }.show()
@@ -259,11 +272,12 @@ class MainActivity : Activity() {
             return
         }
         if (!SpeechRecognizer.isRecognitionAvailable(this)) {
-            toast("التعرّف على الكلام مو متوفر عالتلفون")
+            toast(getString(R.string.speech_unavailable))
             return
         }
         val rec = recognizer ?: SpeechRecognizer.createSpeechRecognizer(this).also { recognizer = it }
-        var lang = "ar-SY"
+        // العربي: منجرب اللهجة الشامية وبعدين العربي العام. غير هيك: لغة التلفون.
+        var lang = if (ar) "ar-SY" else Locale.getDefault().toLanguageTag()
         fun start() = rec.startListening(
             Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
@@ -272,26 +286,26 @@ class MainActivity : Activity() {
         )
         rec.setRecognitionListener(object : RecognitionListener {
             override fun onResults(results: Bundle?) {
-                btnMic.text = "🎙  قول التذكير بصوتك"
+                btnMic.text = getString(R.string.voice_add_button)
                 val heard = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
-                if (heard.isNullOrBlank()) { toast("ما سمعت شي"); return }
+                if (heard.isNullOrBlank()) { toast(getString(R.string.heard_nothing)); return }
                 val r = VoiceAdd.parse(heard)
                 edtText.setText(r.text)
                 if (Prefs.get(this@MainActivity, Prefs.REPEAT)) setRepeat(r.repeatDays)
-                if (r.time != null) setPicked(r.time) else toast("ما فهمت الوقت، اختاره بإيدك")
+                if (r.time != null) setPicked(r.time) else toast(getString(R.string.time_not_understood))
             }
 
             override fun onError(error: Int) {
-                if ((error == 12 || error == 13) && lang != "ar") { lang = "ar"; start(); return }
-                btnMic.text = "🎙  قول التذكير بصوتك"
-                toast("ما سمعت منيح، جرّب مرة تانية")
+                if ((error == 12 || error == 13) && lang == "ar-SY") { lang = "ar"; start(); return }
+                btnMic.text = getString(R.string.voice_add_button)
+                toast(getString(R.string.try_again))
             }
 
-            override fun onReadyForSpeech(params: Bundle?) { btnMic.text = "عم اسمعك…  «بكرا الساعة 6 المسا ادرس»" }
+            override fun onReadyForSpeech(params: Bundle?) { btnMic.text = getString(R.string.voice_add_listening) }
             override fun onBeginningOfSpeech() {}
             override fun onRmsChanged(rmsdB: Float) {}
             override fun onBufferReceived(buffer: ByteArray?) {}
-            override fun onEndOfSpeech() { btnMic.text = "لحظة…" }
+            override fun onEndOfSpeech() { btnMic.text = getString(R.string.one_moment) }
             override fun onPartialResults(partialResults: Bundle?) {}
             override fun onEvent(eventType: Int, params: Bundle?) {}
         })
@@ -320,9 +334,9 @@ class MainActivity : Activity() {
             if (repeatMask != 0) Repeat.next(it, repeatMask, System.currentTimeMillis()) else it
         }
         when {
-            text.isEmpty() -> toast("اكتب شو بدك أذكّرك")
-            time == null -> toast("اختار الوقت أول")
-            time <= System.currentTimeMillis() -> toast("هاد الوقت مرق")
+            text.isEmpty() -> toast(getString(R.string.write_reminder))
+            time == null -> toast(getString(R.string.pick_time_first))
+            time <= System.currentTimeMillis() -> toast(getString(R.string.time_passed))
             else -> {
                 val old = editing
                 if (old != null) {
@@ -335,15 +349,16 @@ class MainActivity : Activity() {
                 val speak = if (old != null && (old.fromClaude || old.speak == old.text)) text else null
                 addReminder(time, text, speak, repeatMask)
                 toggleAdd(forceClose = true)
-                toast((if (old != null) "انحفظ، " else "تمام، ") + "رح اتصل فيك " + dayLabel(time) + " " + hourFormat.format(Date(time)))
+                val day = dayLabel(time).let { if (it == getString(R.string.today) || it == getString(R.string.tomorrow)) it.lowercase() else it }
+                toast(getString(if (old != null) R.string.saved_will_call else R.string.will_call, day, hourFormat.format(Date(time))))
             }
         }
     }
 
     private fun addTestCall() {
-        val text = "هاد اختبار، التطبيق شغال تمام"
-        addReminder(System.currentTimeMillis() + 10_000, text)
-        toast("سكّر الشاشة واستنى 10 ثواني")
+        val text = getString(R.string.test_call_text)
+        addReminder(System.currentTimeMillis() + 10_000, text, speak = text)
+        toast(getString(R.string.test_call_toast))
     }
 
     private fun addReminder(time: Long, text: String, speak: String? = null, repeat: Int = 0) {
@@ -355,6 +370,48 @@ class MainActivity : Activity() {
         refresh()
     }
 
+    // ───────────── التحديثات ─────────────
+
+    private fun showUpdate() {
+        val latest = Updater.available(this)
+        cardUpdate.visibility = if (latest == null) View.GONE else View.VISIBLE
+        if (latest != null) txtUpdate.text = getString(R.string.update_available, latest.versionName)
+    }
+
+    private fun startUpdate() {
+        val latest = Updater.available(this) ?: return
+        // أول مرة: أندرويد بدو إذن "تثبيت تطبيقات" لـ Nudge
+        if (!packageManager.canRequestPackageInstalls()) {
+            toast(getString(R.string.update_allow))
+            startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
+            return
+        }
+        var id = Updater.downloadId(this, latest)
+        if (Updater.state(this, id) == Updater.State.FAILED) id = Updater.download(this, latest)
+        btnUpdate.isEnabled = false
+        btnUpdate.text = getString(R.string.update_downloading)
+        waitForDownload(id)
+    }
+
+    private fun waitForDownload(id: Long) {
+        when (Updater.state(this, id)) {
+            Updater.State.RUNNING -> handler.postDelayed({ if (!isFinishing) waitForDownload(id) }, 700)
+            Updater.State.DONE -> {
+                resetUpdateButton()
+                Updater.fileUri(this, id)?.let { Updater.install(this, it) }
+            }
+            Updater.State.FAILED -> {
+                resetUpdateButton()
+                toast(getString(R.string.update_failed))
+            }
+        }
+    }
+
+    private fun resetUpdateButton() {
+        btnUpdate.isEnabled = true
+        btnUpdate.text = getString(R.string.update_button)
+    }
+
     // ───────────── العرض ─────────────
 
     private fun dayLabel(millis: Long): String {
@@ -364,8 +421,8 @@ class MainActivity : Activity() {
         fun same(a: Calendar, b: Calendar) =
             a.get(Calendar.YEAR) == b.get(Calendar.YEAR) && a.get(Calendar.DAY_OF_YEAR) == b.get(Calendar.DAY_OF_YEAR)
         return when {
-            same(target, today) -> "اليوم"
-            same(target, tomorrow) -> "بكرا"
+            same(target, today) -> getString(R.string.today)
+            same(target, tomorrow) -> getString(R.string.tomorrow)
             else -> longDay.format(Date(millis))
         }
     }
@@ -376,15 +433,15 @@ class MainActivity : Activity() {
         // البطاقة الكبيرة
         val next = reminders.firstOrNull()
         if (next == null) {
-            txtHeroLabel.text = "ما في مكالمات جاية"
+            txtHeroLabel.text = getString(R.string.no_calls)
             txtHeroTime.visibility = View.GONE
             txtHeroDay.visibility = View.GONE
-            txtHeroText.text = "اطلب من Claude يذكّرك بشي"
+            txtHeroText.text = getString(R.string.ask_claude)
             hero.setOnClickListener(null)
             hero.isClickable = false
         } else {
-            txtHeroLabel.text = "المكالمة الجاية · " + sourceLabel(next) +
-                if (next.repeatDays != 0) " · ↻ " + Repeat.label(next.repeatDays) else ""
+            txtHeroLabel.text = getString(R.string.next_call) + " · " + sourceLabel(next) +
+                if (next.repeatDays != 0) " · ↻ " + Repeat.label(next.repeatDays, ar) else ""
             txtHeroTime.visibility = View.VISIBLE
             txtHeroDay.visibility = View.VISIBLE
             txtHeroTime.text = hourFormat.format(Date(next.timeMillis))
@@ -401,9 +458,9 @@ class MainActivity : Activity() {
         } else {
             cardStatus.visibility = View.VISIBLE
             txtStatus.text = when {
-                missing == 1 -> "في إذن واحد ناقص، بدونه ممكن ما يرن."
-                missing > 1 -> "في $missing أذونات ناقصة، بدونهن ممكن ما يرن."
-                else -> "Claude مو مربوط لسا. افتح الإعدادات ⚙️ ← Claude." + Push.problem.let { if (it.isBlank()) "" else "\n$it" }
+                missing == 1 -> getString(R.string.missing_one)
+                missing > 1 -> getString(R.string.missing_many, missing)
+                else -> getString(R.string.not_connected) + Push.problem.let { if (it.isBlank()) "" else "\n$it" }
             }
         }
 
@@ -422,10 +479,10 @@ class MainActivity : Activity() {
     }
 
     private fun sourceLabel(r: Reminder) = when {
-        r.fromClaude -> "من Claude"
-        r.id.startsWith("snooze_") -> "تأجيل"
-        r.id.startsWith("quiet_") -> "بعد ساعات الهدوء"
-        else -> "منك"
+        r.fromClaude -> getString(R.string.from_claude)
+        r.id.startsWith("snooze_") -> getString(R.string.snoozed)
+        r.id.startsWith("quiet_") -> getString(R.string.after_quiet)
+        else -> getString(R.string.from_you)
     }
 
     private fun row(r: Reminder): View = LinearLayout(this).apply {
@@ -445,7 +502,7 @@ class MainActivity : Activity() {
             setPadding(0, dp(2), 0, 0)
         })
         addView(TextView(context).apply {
-            text = sourceLabel(r) + if (r.repeatDays != 0) "  ·  ↻ " + Repeat.label(r.repeatDays) else ""
+            text = sourceLabel(r) + if (r.repeatDays != 0) "  ·  ↻ " + Repeat.label(r.repeatDays, ar) else ""
             textSize = 12f
             setTextColor(getColor(if (r.fromClaude) R.color.blue else R.color.label2))
             setPadding(0, dp(4), 0, 0)
@@ -457,18 +514,18 @@ class MainActivity : Activity() {
     private fun confirmCancel(r: Reminder) {
         ActionSheet.show(
             this,
-            title = "إلغاء التذكير؟",
+            title = getString(R.string.cancel_title),
             message = "${hourFormat.format(Date(r.timeMillis))} · ${dayLabel(r.timeMillis)}\n${r.text}",
-            destructive = "إلغاء التذكير",
-            cancel = "خلّيه",
-            extra = if (Prefs.get(this, Prefs.EDIT)) "تعديل" else null,
+            destructive = getString(R.string.cancel_reminder),
+            cancel = getString(R.string.keep),
+            extra = if (Prefs.get(this, Prefs.EDIT)) getString(R.string.edit) else null,
             onExtra = { startEdit(r) },
         ) {
             AlarmScheduler.cancel(this, r)
             ReminderStore.remove(this, r.id)
             if (r.fromClaude) ServerSync.cancelOnServer(this, r.id)
             refresh()
-            toast("انلغى")
+            toast(getString(R.string.cancelled))
         }
     }
 
@@ -480,7 +537,7 @@ class MainActivity : Activity() {
         edtText.setSelection(edtText.text.length)
         setPicked(r.timeMillis)
         setRepeat(if (Prefs.get(this, Prefs.REPEAT)) r.repeatDays else 0)
-        btnAdd.text = "احفظ"
+        btnAdd.text = getString(R.string.save)
         findViewById<View>(R.id.content).parent.let { (it as? android.widget.ScrollView)?.smoothScrollTo(0, 0) }
     }
 

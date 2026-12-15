@@ -39,17 +39,19 @@ object QuietHours {
         return c.timeInMillis
     }
 
-    fun format(minute: Int): String {
+    fun format(minute: Int, ar: Boolean): String {
         val h = minute / 60
         val m = minute % 60
         val h12 = if (h % 12 == 0) 12 else h % 12
-        val period = when (h) {
-            in 0..4 -> "بالليل"
-            in 5..11 -> "الصبح"
-            in 12..14 -> "الضهر"
-            in 15..17 -> "العصر"
-            in 18..20 -> "المسا"
-            else -> "بالليل"
+        val period = if (!ar) {
+            if (h < 12) "AM" else "PM"
+        } else when (h) {
+            in 0..4 -> "ليلاً"
+            in 5..11 -> "صباحاً"
+            in 12..14 -> "ظهراً"
+            in 15..17 -> "عصراً"
+            in 18..20 -> "مساءً"
+            else -> "ليلاً"
         }
         return if (m == 0) "$h12 $period" else String.format(java.util.Locale.US, "%d:%02d %s", h12, m, period)
     }

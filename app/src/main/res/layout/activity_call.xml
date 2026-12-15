@@ -38,7 +38,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:fontFamily="sans-serif"
-            android:text="مكالمة تذكير"
+            android:text="@string/reminder_call"
             android:textColor="@color/call_text_dim"
             android:textSize="17sp" />
     </LinearLayout>
@@ -95,7 +95,7 @@
                 android:layout_width="78dp"
                 android:layout_height="78dp"
                 android:background="@drawable/circle_red"
-                android:contentDescription="رفض"
+                android:contentDescription="@string/decline"
                 android:padding="22dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_call_end" />
@@ -105,7 +105,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="رفض"
+                android:text="@string/decline"
                 android:textColor="@color/call_text"
                 android:textSize="14sp" />
         </LinearLayout>
@@ -124,7 +124,7 @@
                 android:layout_width="78dp"
                 android:layout_height="78dp"
                 android:background="@drawable/circle_red"
-                android:contentDescription="إنهاء"
+                android:contentDescription="@string/end_call"
                 android:padding="22dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_call_end" />
@@ -133,7 +133,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="إنهاء"
+                android:text="@string/end_call"
                 android:textColor="@color/call_text"
                 android:textSize="14sp" />
         </LinearLayout>
@@ -161,7 +161,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:background="@drawable/circle_green"
-                    android:contentDescription="رد"
+                    android:contentDescription="@string/answer"
                     android:padding="22dp"
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_call" />
@@ -172,7 +172,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="رد"
+                android:text="@string/answer"
                 android:textColor="@color/call_text"
                 android:textSize="14sp" />
         </LinearLayout>
