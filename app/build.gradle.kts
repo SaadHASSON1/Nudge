@@ -13,8 +13,8 @@ android {
         applicationId = "com.x13labs.remindercall"
         minSdk = 26          // أندرويد 8 وطالع
         targetSdk = 35
-        versionCode = 12
-        versionName = "2.8"
+        versionCode = 13
+        versionName = "2.9"
 
         // عنوان سيرفر Nudge العام (ما فيه أي سر). كل تلفون بياخد رابط شخصي منه أول ما يشتغل.
         // لتشغّل سيرفرك الخاص: ./gradlew assembleRelease -PnudgeServer=https://...

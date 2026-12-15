@@ -178,10 +178,10 @@
     <string name="lang_tr">Turkish</string>
     <string name="sec_limits">Limits</string>
     <string name="rate_limit">One reply per person</string>
-    <string name="rate_limit_sub">At most once every %d hours.</string>
+    <string name="rate_limit_sub">At most once every %s.</string>
     <string name="hours_n">%d hours</string>
     <string name="nudge_window">Nudge window</string>
-    <string name="nudge_window_sub">Nudge works within %d minutes of the auto-reply, or as the first message.</string>
+    <string name="nudge_window_sub">Nudge works within %s of the auto-reply, or as the first message.</string>
     <string name="minutes_n">%d minutes</string>
     <string name="sec_log">Log (last 7 days)</string>
     <string name="log_empty">Nothing yet.</string>
@@ -215,7 +215,19 @@
     <string name="study_needs_access">Needs notification access. Tap to allow.</string>
     <string name="version_label">Nudge, version %s</string>
     <string name="nudge_any">Any time (no limit)</string>
-    <string name="nudge_window_sub_any">Nudge works any time, at most once every 10 minutes per person.</string>
+    <string name="nudge_window_sub_any">Nudge works any time.</string>
     <string name="custom_duration">Other duration…</string>
     <string name="custom_minutes_hint">Number of minutes</string>
+    <string name="nudge_gap">Repeat Nudge from the same person</string>
+    <string name="nudge_gap_sub">Rings at most once every %s per person.</string>
+    <string name="nudge_gap_sub_every">Rings with every Nudge.</string>
+    <string name="nudge_gap_every">Every time</string>
+    <plurals name="dur_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <plurals name="dur_hours">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
 </resources>

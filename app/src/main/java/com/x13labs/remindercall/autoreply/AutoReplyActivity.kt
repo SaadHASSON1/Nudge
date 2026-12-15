@@ -217,46 +217,52 @@ class AutoReplyActivity : Activity() {
 
     private fun buildLimits() {
         val g = section(R.string.sec_limits)
-        val rate = store.int(K.K_RATE, 6)
-        g.addRow(textRow(getString(R.string.rate_limit), getString(R.string.rate_limit_sub, rate)) {
-            choose(R.string.rate_limit, listOf(1, 3, 6, 12, 24), R.string.hours_n) { store.setInt(K.K_RATE, it) }
+        val rate = store.rateMinutes()
+        g.addRow(textRow(getString(R.string.rate_limit), getString(R.string.rate_limit_sub, duration(rate))) {
+            chooseDuration(R.string.rate_limit, K.K_RATE_MIN, rate, listOf(30, 60, 180, 360, 720, 1440), null)
         })
         val win = store.int(K.K_WINDOW, 30)
-        val winSub = if (win <= 0) getString(R.string.nudge_window_sub_any) else getString(R.string.nudge_window_sub, win)
-        g.addRow(textRow(getString(R.string.nudge_window), winSub) { chooseNudgeWindow() })
+        val winSub = if (win <= 0) getString(R.string.nudge_window_sub_any) else getString(R.string.nudge_window_sub, duration(win))
+        g.addRow(textRow(getString(R.string.nudge_window), winSub) {
+            chooseDuration(R.string.nudge_window, K.K_WINDOW, win, listOf(5, 10, 30, 60, 120), R.string.nudge_any)
+        })
+        val gap = store.int(K.K_GAP, 10)
+        val gapSub = if (gap <= 0) getString(R.string.nudge_gap_sub_every) else getString(R.string.nudge_gap_sub, duration(gap))
+        g.addRow(textRow(getString(R.string.nudge_gap), gapSub) {
+            chooseDuration(R.string.nudge_gap, K.K_GAP, gap, listOf(1, 5, 10, 30, 60), R.string.nudge_gap_every)
+        })
     }
 
-    /** مهلة Nudge: بأي وقت، أو مدة جاهزة، أو مدة بيكتبها المستخدم. */
-    private fun chooseNudgeWindow() {
-        val presets = listOf(5, 10, 30, 60, 120)
-        val labels = listOf(getString(R.string.nudge_any)) +
-            presets.map { getString(R.string.minutes_n, it) } +
-            getString(R.string.custom_duration)
+    /** "10 دقائق" أو "ساعتان" حسب المدة، بصيغة الجمع الصحيحة لكل لغة. */
+    private fun duration(m: Int): String =
+        if (m >= 60 && m % 60 == 0) resources.getQuantityString(R.plurals.dur_hours, m / 60, m / 60)
+        else resources.getQuantityString(R.plurals.dur_minutes, m, m)
+
+    /** مدد جاهزة + "مدة أخرى…" بيكتبها المستخدم بالدقايق. zeroLabel: خيار أول قيمته 0. */
+    private fun chooseDuration(title: Int, key: String, current: Int, presets: List<Int>, zeroLabel: Int?) {
+        val values = (if (zeroLabel != null) listOf(0) else emptyList()) + presets
+        val labels = values.map { if (it == 0) getString(zeroLabel!!) else duration(it) } + getString(R.string.custom_duration)
         AlertDialog.Builder(this)
-            .setTitle(R.string.nudge_window)
+            .setTitle(title)
             .setItems(labels.toTypedArray()) { _, i ->
-                when (i) {
-                    0 -> { store.setInt(K.K_WINDOW, 0); build() }
-                    labels.size - 1 -> customNudgeWindow()
-                    else -> { store.setInt(K.K_WINDOW, presets[i - 1]); build() }
-                }
+                if (i < values.size) { store.setInt(key, values[i]); build() } else customDuration(key, current)
             }
             .show()
     }
 
-    private fun customNudgeWindow() {
+    private fun customDuration(key: String, current: Int) {
         val input = EditText(this).apply {
             hint = getString(R.string.custom_minutes_hint)
             inputType = InputType.TYPE_CLASS_NUMBER
             isSingleLine = true
-            store.int(K.K_WINDOW, 30).takeIf { it > 0 }?.let { setText(it.toString()) }
+            if (current > 0) setText(current.toString())
         }
         AlertDialog.Builder(this)
             .setTitle(R.string.custom_duration)
             .setView(padded(input))
             .setPositiveButton(R.string.save) { _, _ ->
                 val v = input.text.toString().trim().toIntOrNull()
-                if (v != null && v > 0) { store.setInt(K.K_WINDOW, v.coerceAtMost(7 * 24 * 60)); build() }
+                if (v != null && v > 0) { store.setInt(key, v.coerceAtMost(7 * 24 * 60)); build() }
             }
             .setNegativeButton(R.string.cancel, null)
             .show()

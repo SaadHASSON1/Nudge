@@ -177,10 +177,10 @@
     <string name="lang_tr">التركية</string>
     <string name="sec_limits">الحدود</string>
     <string name="rate_limit">رد واحد لكل شخص</string>
-    <string name="rate_limit_sub">مرة واحدة كل %d ساعات كحد أقصى.</string>
+    <string name="rate_limit_sub">مرة واحدة كل %s كحد أقصى.</string>
     <string name="hours_n">%d ساعات</string>
     <string name="nudge_window">مهلة كلمة Nudge</string>
-    <string name="nudge_window_sub">تعمل Nudge خلال %d دقيقة من الرد التلقائي، أو كأول رسالة.</string>
+    <string name="nudge_window_sub">تعمل Nudge خلال %s من الرد التلقائي، أو كأول رسالة.</string>
     <string name="minutes_n">%d دقيقة</string>
     <string name="sec_log">السجل (آخر 7 أيام)</string>
     <string name="log_empty">لا شيء بعد.</string>
@@ -214,7 +214,27 @@
     <string name="study_needs_access">يحتاج إلى الوصول للإشعارات. اضغط للسماح.</string>
     <string name="version_label">Nudge، الإصدار %s</string>
     <string name="nudge_any">في أي وقت (بلا مهلة)</string>
-    <string name="nudge_window_sub_any">تعمل Nudge في أي وقت، مرة كل 10 دقائق كحد أقصى لكل شخص.</string>
+    <string name="nudge_window_sub_any">تعمل Nudge في أي وقت.</string>
     <string name="custom_duration">مدة أخرى…</string>
     <string name="custom_minutes_hint">عدد الدقائق</string>
+    <string name="nudge_gap">تكرار Nudge من نفس الشخص</string>
+    <string name="nudge_gap_sub">يرن مرة كل %s كحد أقصى لكل شخص.</string>
+    <string name="nudge_gap_sub_every">يرن مع كل Nudge.</string>
+    <string name="nudge_gap_every">في كل مرة</string>
+    <plurals name="dur_minutes">
+        <item quantity="zero">%d دقيقة</item>
+        <item quantity="one">دقيقة واحدة</item>
+        <item quantity="two">دقيقتين</item>
+        <item quantity="few">%d دقائق</item>
+        <item quantity="many">%d دقيقة</item>
+        <item quantity="other">%d دقيقة</item>
+    </plurals>
+    <plurals name="dur_hours">
+        <item quantity="zero">%d ساعة</item>
+        <item quantity="one">ساعة واحدة</item>
+        <item quantity="two">ساعتين</item>
+        <item quantity="few">%d ساعات</item>
+        <item quantity="many">%d ساعة</item>
+        <item quantity="other">%d ساعة</item>
+    </plurals>
 </resources>

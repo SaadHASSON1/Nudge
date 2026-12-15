@@ -20,6 +20,8 @@ class AutoReplyService : NotificationListenerService() {
     private val worker = Executors.newSingleThreadExecutor()
 
     // الإشعار نفسه بيتحدّث كذا مرة؛ منسجّل كل قرار مرة وحدة بالسجل
+    private val QUIET = setOf(Reason.OFF, Reason.ALREADY_HANDLED, Reason.SUMMARY, Reason.OWN_MESSAGE, Reason.ECHO, Reason.EMPTY)
+
     private val logged = object : LinkedHashMap<String, Boolean>(64, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Boolean>?) = size > 200
     }
@@ -42,7 +44,8 @@ class AutoReplyService : NotificationListenerService() {
 
         when (val d = engine.decide(msg, now, minute) { LanguageDetector.detect(it) }) {
             is Decision.Skip -> {
-                if (d.reason == Reason.OFF || d.reason == Reason.ALREADY_HANDLED) return
+                // هدول مو رسائل حقيقية من حدا (إشعار الملخص تبع واتساب، أو إشعار ردّنا نحنا)، فما منعبّي السجل فيهن
+                if (d.reason in QUIET) return
                 logOnce(store, msg, "skip", d.reason.name, null, config.dryRun)
             }
             is Decision.Reply -> {

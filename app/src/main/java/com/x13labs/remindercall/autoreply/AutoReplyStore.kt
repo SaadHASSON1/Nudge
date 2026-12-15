@@ -28,7 +28,8 @@ class AutoReplyStore(context: Context) {
         manualNames = cfg.getStringSet(K_NAMES, emptySet()).orEmpty().toSet(),
         replyUnsaved = cfg.getBoolean(K_UNSAVED, false),
         whatsappBusiness = cfg.getBoolean(K_W4B, false),
-        rateLimitHours = cfg.getInt(K_RATE, 6),
+        rateLimitMinutes = rateMinutes(),
+        nudgeGapMinutes = cfg.getInt(K_GAP, 10),
         nudgeWindowMinutes = cfg.getInt(K_WINDOW, 30),
         dryRun = cfg.getBoolean(K_DRY, true),
         defaultLanguage = Language.of(cfg.getString(K_LANG, null)) ?: Language.AR,
@@ -36,6 +37,9 @@ class AutoReplyStore(context: Context) {
         replies = Language.entries.associateWith { template(K_REPLY, it) },
         confirms = Language.entries.associateWith { template(K_CONFIRM, it) },
     )
+
+    /** النسخ القديمة كانت تحفظ الساعات بـ K_RATE. */
+    fun rateMinutes(): Int = cfg.getInt(K_RATE_MIN, cfg.getInt(K_RATE, 6) * 60)
 
     fun template(kind: String, lang: Language): String =
         cfg.getString(kind + lang.code, null)
@@ -140,6 +144,8 @@ class AutoReplyStore(context: Context) {
         const val K_UNSAVED = "reply_unsaved"
         const val K_W4B = "whatsapp_business"
         const val K_RATE = "rate_hours"
+        const val K_RATE_MIN = "rate_minutes"
+        const val K_GAP = "nudge_gap"
         const val K_WINDOW = "nudge_window"
         const val K_DRY = "dry_run"
         const val K_LANG = "default_lang"

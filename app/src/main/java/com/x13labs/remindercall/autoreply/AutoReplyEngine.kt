@@ -9,7 +9,7 @@ class AutoReplyEngine(
     private val state: AutoReplyState,
     private val isContact: (String) -> Boolean,
 ) {
-    private val limiter = RateLimiter(state, config.rateLimitHours)
+    private val limiter = RateLimiter(state, config.rateLimitMinutes)
 
     /** detect: بيستدعيه بس إذا رح نرد فعلاً، لحتى ما نشغّل ML Kit عالفاضي. */
     fun decide(msg: Incoming, now: Long, minuteOfDay: Int, detect: (String) -> Detected?): Decision {
@@ -95,15 +95,17 @@ class AutoReplyEngine(
 
     /** Nudge بينقبل كأول رسالة أو خلال المهلة بعد ردّنا، ومرة وحدة بكل مهلة. */
     private fun nudgeAllowed(sender: String, now: Long): Boolean {
+        // ما بيرن مرة تانية من نفس الشخص قبل ما تمرق المدة اللي اختارها المستخدم (0 = كل مرة)
         val lastNudge = state.lastNudge(sender)
-        // مهلة 0 = بأي وقت، بس مرة كل 10 دقايق بالكتير لحتى ما يرن التلفون كل شوي
-        if (config.nudgeWindowMinutes <= 0) return lastNudge == 0L || now - lastNudge >= ANY_TIME_GAP_MS
+        val gap = config.nudgeGapMinutes.coerceAtLeast(0) * 60_000L
+        if (lastNudge != 0L && now - lastNudge < gap) return false
+        // مهلة 0 = Nudge بتشتغل بأي وقت
+        if (config.nudgeWindowMinutes <= 0) return true
         val window = config.nudgeWindowMinutes * 60_000L
-        if (lastNudge != 0L && now - lastNudge < window) return false
         val lastReply = state.lastReply(sender)
         if (lastReply == 0L) return true
         val since = now - lastReply
-        return since <= window || since >= config.rateLimitHours.coerceAtLeast(1) * 3_600_000L
+        return since <= window || since >= config.rateLimitMinutes.coerceAtLeast(1) * 60_000L
     }
 
     private fun language(msg: Incoming, sender: String, detect: (String) -> Detected?): Language =
@@ -112,7 +114,5 @@ class AutoReplyEngine(
     companion object {
         /** رسائل أقدم من ربع ساعة ما منرد عليها (متلاً لما تشغّل الميزة وعندك رسائل قديمة). */
         const val MAX_AGE_MS = 15 * 60_000L
-        /** لما مهلة Nudge "بأي وقت": أقل وقت بين رنتين من نفس الشخص. */
-        const val ANY_TIME_GAP_MS = 10 * 60_000L
     }
 }

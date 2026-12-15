@@ -40,7 +40,10 @@ data class Config(
     val manualNames: Set<String> = emptySet(),
     val replyUnsaved: Boolean = false,
     val whatsappBusiness: Boolean = false,
-    val rateLimitHours: Int = 6,
+    /** رد واحد لكل شخص كل هالقد دقيقة. */
+    val rateLimitMinutes: Int = 360,
+    /** أقل وقت بين رنتين Nudge من نفس الشخص. 0 = بيرن مع كل Nudge. */
+    val nudgeGapMinutes: Int = 10,
     val nudgeWindowMinutes: Int = 30,
     val dryRun: Boolean = true,
     val defaultLanguage: Language = Language.AR,

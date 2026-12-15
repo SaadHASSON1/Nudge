@@ -118,7 +118,7 @@ class AutoReplyEngineTest {
 
     @Test fun rateLimit() {
         val s = MemState()
-        val e = engine(config { copy(rateLimitHours = 6) }, s)
+        val e = engine(config { copy(rateLimitMinutes = 360) }, s)
         val first = msg("one", time = now - 1000)
         e.record(first, e.decide(first, now, 600, noml), now)
         val second = msg("two", time = now + 60_000)
@@ -165,6 +165,24 @@ class AutoReplyEngineTest {
         e2.record(f, e2.decide(f, now, 600, noml), now)
         assertTrue(e2.decide(msg("nudge", time = now + 2 * 60_000), now + 2 * 60_000 + 1, 600, noml) is Decision.Nudge)
         assertEquals(Reason.RATE_LIMITED, reasonOf(e2.decide(msg("nudge", time = now + 4 * 60_000), now + 4 * 60_000 + 1, 600, noml)))
+    }
+
+    @Test fun nudgeGapEveryTimeAndCustomRate() {
+        // تكرار Nudge "في كل مرة": بيرن مع كل رسالة فيها Nudge
+        val s = MemState(); val e = engine(config { copy(nudgeWindowMinutes = 0, nudgeGapMinutes = 0) }, s)
+        for (k in 0..2) {
+            val t = now + k * 30_000L
+            val n = msg("nudge $k", time = t)
+            val d = e.decide(n, t + 1, 600, noml)
+            assertTrue("ring $k", d is Decision.Nudge)
+            e.record(n, d, t + 1)
+        }
+        // رد واحد كل 20 دقيقة (مدة مخصصة)
+        val s2 = MemState(); val e2 = engine(config { copy(rateLimitMinutes = 20) }, s2)
+        val a = msg("hi", time = now - 1000)
+        e2.record(a, e2.decide(a, now, 600, noml), now)
+        assertEquals(Reason.RATE_LIMITED, reasonOf(e2.decide(msg("b", time = now + 10 * 60_000), now + 10 * 60_000 + 1, 600, noml)))
+        assertTrue(e2.decide(msg("c", time = now + 21 * 60_000), now + 21 * 60_000 + 1, 600, noml) is Decision.Reply)
     }
 
     @Test fun nudgeKeywordInsideArabicAndTurkish() {
