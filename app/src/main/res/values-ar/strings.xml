@@ -208,4 +208,8 @@
     <string name="auto_app_whatsapp">واتساب</string>
     <string name="auto_app_w4b">واتساب للأعمال</string>
     <string name="auto_app_telegram">تلغرام</string>
+    <string name="study_off">متوقف. اضغط لإعدادات الرد التلقائي.</string>
+    <string name="study_on">يرد على واتساب وتلغرام.</string>
+    <string name="study_test">وضع التجربة: يسجّل فقط ولا يرسل شيئاً.</string>
+    <string name="study_needs_access">يحتاج إلى الوصول للإشعارات. اضغط للسماح.</string>
 </resources>

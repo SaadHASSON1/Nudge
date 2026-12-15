@@ -50,6 +50,9 @@ class MainActivity : Activity() {
     private lateinit var hero: View
     private lateinit var cardStatus: View
     private lateinit var cardUpdate: View
+    private lateinit var swStudy: android.widget.Switch
+    private lateinit var txtStudy: TextView
+    private var showingStudy = false
     private lateinit var txtUpdate: TextView
     private lateinit var btnUpdate: Button
     private lateinit var barUpdate: android.widget.ProgressBar
@@ -93,6 +96,10 @@ class MainActivity : Activity() {
         btnUpdate = findViewById(R.id.btnUpdate)
         barUpdate = findViewById(R.id.barUpdate)
         btnUpdate.setOnClickListener { startUpdate() }
+        swStudy = findViewById(R.id.swStudy)
+        txtStudy = findViewById(R.id.txtStudy)
+        findViewById<View>(R.id.cardStudy).setOnClickListener { openAutoReply() }
+        swStudy.setOnCheckedChangeListener { _, on -> if (!showingStudy) setStudy(on) }
         cardAdd = findViewById(R.id.cardAdd)
         btnPlus = findViewById(R.id.btnPlus)
         txtStatus = findViewById(R.id.txtStatus)
@@ -130,6 +137,7 @@ class MainActivity : Activity() {
         refresh()
         showUpdate()
         Updater.check(this) { runOnUiThread { showUpdate() } }
+        showStudy()
     }
 
     override fun onPause() {
@@ -371,6 +379,37 @@ class MainActivity : Activity() {
         AlarmScheduler.schedule(this, reminder)
         refresh()
     }
+
+    // ───────────── وضع الدراسة (الرد التلقائي) ─────────────
+
+    private val autoStore by lazy { com.x13labs.remindercall.autoreply.AutoReplyStore(this) }
+
+    private fun showStudy() {
+        val on = autoStore.enabled()
+        val access = com.x13labs.remindercall.autoreply.AutoReplyService.hasAccess(this)
+        showingStudy = true
+        swStudy.isChecked = on
+        showingStudy = false
+        txtStudy.text = getString(
+            when {
+                !on -> R.string.study_off
+                !access -> R.string.study_needs_access
+                autoStore.config().dryRun -> R.string.study_test
+                else -> R.string.study_on
+            }
+        )
+        txtStudy.setTextColor(getColor(if (on && !access) R.color.red else R.color.label2))
+    }
+
+    private fun setStudy(on: Boolean) {
+        autoStore.setBool(com.x13labs.remindercall.autoreply.AutoReplyStore.K_ENABLED, on)
+        // أول مرة: بدها إذن الإشعارات، فمنفتح شاشة الإعداد
+        if (on && !com.x13labs.remindercall.autoreply.AutoReplyService.hasAccess(this)) openAutoReply()
+        showStudy()
+    }
+
+    private fun openAutoReply() =
+        startActivity(Intent(this, com.x13labs.remindercall.autoreply.AutoReplyActivity::class.java))
 
     // ───────────── التحديثات ─────────────
 
