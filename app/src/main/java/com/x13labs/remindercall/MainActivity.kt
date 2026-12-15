@@ -52,6 +52,7 @@ class MainActivity : Activity() {
     private lateinit var cardUpdate: View
     private lateinit var txtUpdate: TextView
     private lateinit var btnUpdate: Button
+    private lateinit var barUpdate: android.widget.ProgressBar
     private val handler = android.os.Handler(android.os.Looper.getMainLooper())
     private lateinit var cardAdd: View
     private lateinit var btnPlus: ImageButton
@@ -90,6 +91,7 @@ class MainActivity : Activity() {
         cardUpdate = findViewById(R.id.cardUpdate)
         txtUpdate = findViewById(R.id.txtUpdate)
         btnUpdate = findViewById(R.id.btnUpdate)
+        barUpdate = findViewById(R.id.barUpdate)
         btnUpdate.setOnClickListener { startUpdate() }
         cardAdd = findViewById(R.id.cardAdd)
         btnPlus = findViewById(R.id.btnPlus)
@@ -390,12 +392,23 @@ class MainActivity : Activity() {
         if (Updater.state(this, id) == Updater.State.FAILED) id = Updater.download(this, latest)
         btnUpdate.isEnabled = false
         btnUpdate.text = getString(R.string.update_downloading)
+        barUpdate.progress = 0
+        barUpdate.isIndeterminate = true
+        barUpdate.visibility = View.VISIBLE
         waitForDownload(id)
     }
 
     private fun waitForDownload(id: Long) {
         when (Updater.state(this, id)) {
-            Updater.State.RUNNING -> handler.postDelayed({ if (!isFinishing) waitForDownload(id) }, 700)
+            Updater.State.RUNNING -> {
+                val p = Updater.percent(this, id)
+                if (p >= 0) {
+                    barUpdate.isIndeterminate = false
+                    barUpdate.setProgress(p, true)
+                    btnUpdate.text = getString(R.string.update_progress, p)
+                }
+                handler.postDelayed({ if (!isFinishing) waitForDownload(id) }, 300)
+            }
             Updater.State.DONE -> {
                 resetUpdateButton()
                 Updater.fileUri(this, id)?.let { Updater.install(this, it) }
@@ -408,6 +421,7 @@ class MainActivity : Activity() {
     }
 
     private fun resetUpdateButton() {
+        barUpdate.visibility = View.GONE
         btnUpdate.isEnabled = true
         btnUpdate.text = getString(R.string.update_button)
     }

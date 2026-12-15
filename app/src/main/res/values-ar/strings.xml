@@ -52,7 +52,7 @@
     <string name="back">‹ رجوع</string>
     <string name="section_call">المكالمة</string>
     <string name="section_features">الميزات</string>
-    <string name="claude_help">في Claude: الإعدادات ← Connectors ← Add custom connector، ثم الصق الرابط. هذا الرابط خاص بك وحدك، فلا تشاركه مع أحد.</string>
+    <string name="claude_help">في تطبيق Claude افتح الإعدادات، ثم Connectors، ثم Add custom connector، والصق الرابط. هذا الرابط خاص بك وحدك، فلا تشاركه مع أحد.</string>
     <string name="settings_footer">لتجربة مكالمة، اضغط مطولاً على كلمة Nudge في الشاشة الرئيسية، وسيرن الهاتف بعد 10 ثوانٍ.</string>
     <string name="opt_voice">الأوامر الصوتية</string>
     <string name="opt_voice_sub">بعد انتهاء الكلام يستمع إليك: «ذكّرني بعد ربع ساعة» أو «أعد» أو «انتهيت».</string>
@@ -123,4 +123,5 @@
     <string name="update_downloading">جارٍ التنزيل…</string>
     <string name="update_allow">اسمح لـ Nudge بتثبيت التحديثات، ثم اضغط «تحديث» مرة أخرى.</string>
     <string name="update_failed">فشل التنزيل، حاول مرة أخرى لاحقاً.</string>
+    <string name="update_progress">جارٍ التنزيل… %d%%</string>
 </resources>

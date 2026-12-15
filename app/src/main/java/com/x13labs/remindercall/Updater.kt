@@ -35,7 +35,10 @@ object Updater {
         val app = context.applicationContext
         val p = prefs(app)
         val now = System.currentTimeMillis()
-        if (!force && now - p.getLong("checked", 0) < CHECK_EVERY_MS) return
+        val checked = p.getLong("checked", 0)
+        // بعد أي تثبيت أو تحديث بيشيّك فوراً، وغير هيك مرة كل 12 ساعة بالكتير
+        val installed = runCatching { app.packageManager.getPackageInfo(app.packageName, 0).lastUpdateTime }.getOrDefault(0L)
+        if (!force && checked > installed && now - checked < CHECK_EVERY_MS) return
         p.edit().putLong("checked", now).apply()
         Thread {
             val json = runCatching {
@@ -85,6 +88,17 @@ object Updater {
                 DownloadManager.STATUS_FAILED -> State.FAILED
                 else -> State.RUNNING
             }
+        }
+    }
+
+    /** كم بالمية نزل (0..100)، أو -1 إذا لسا ما عرفنا الحجم. */
+    fun percent(context: Context, id: Long): Int {
+        val dm = context.getSystemService(DownloadManager::class.java)
+        dm.query(DownloadManager.Query().setFilterById(id)).use { c ->
+            if (!c.moveToFirst()) return -1
+            val done = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR))
+            val total = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES))
+            return if (total > 0) (done * 100 / total).toInt().coerceIn(0, 100) else -1
         }
     }
 
