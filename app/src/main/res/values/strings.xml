@@ -214,4 +214,8 @@
     <string name="study_test">Test mode: it only logs, nothing is sent.</string>
     <string name="study_needs_access">Needs notification access. Tap to allow.</string>
     <string name="version_label">Nudge, version %s</string>
+    <string name="nudge_any">Any time (no limit)</string>
+    <string name="nudge_window_sub_any">Nudge works any time, at most once every 10 minutes per person.</string>
+    <string name="custom_duration">Other duration…</string>
+    <string name="custom_minutes_hint">Number of minutes</string>
 </resources>

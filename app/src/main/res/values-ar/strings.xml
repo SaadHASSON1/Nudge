@@ -213,4 +213,8 @@
     <string name="study_test">وضع التجربة: يسجّل فقط ولا يرسل شيئاً.</string>
     <string name="study_needs_access">يحتاج إلى الوصول للإشعارات. اضغط للسماح.</string>
     <string name="version_label">Nudge، الإصدار %s</string>
+    <string name="nudge_any">في أي وقت (بلا مهلة)</string>
+    <string name="nudge_window_sub_any">تعمل Nudge في أي وقت، مرة كل 10 دقائق كحد أقصى لكل شخص.</string>
+    <string name="custom_duration">مدة أخرى…</string>
+    <string name="custom_minutes_hint">عدد الدقائق</string>
 </resources>

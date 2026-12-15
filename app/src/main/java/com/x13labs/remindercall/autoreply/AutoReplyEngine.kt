@@ -95,8 +95,10 @@ class AutoReplyEngine(
 
     /** Nudge بينقبل كأول رسالة أو خلال المهلة بعد ردّنا، ومرة وحدة بكل مهلة. */
     private fun nudgeAllowed(sender: String, now: Long): Boolean {
-        val window = config.nudgeWindowMinutes.coerceAtLeast(1) * 60_000L
         val lastNudge = state.lastNudge(sender)
+        // مهلة 0 = بأي وقت، بس مرة كل 10 دقايق بالكتير لحتى ما يرن التلفون كل شوي
+        if (config.nudgeWindowMinutes <= 0) return lastNudge == 0L || now - lastNudge >= ANY_TIME_GAP_MS
+        val window = config.nudgeWindowMinutes * 60_000L
         if (lastNudge != 0L && now - lastNudge < window) return false
         val lastReply = state.lastReply(sender)
         if (lastReply == 0L) return true
@@ -110,5 +112,7 @@ class AutoReplyEngine(
     companion object {
         /** رسائل أقدم من ربع ساعة ما منرد عليها (متلاً لما تشغّل الميزة وعندك رسائل قديمة). */
         const val MAX_AGE_MS = 15 * 60_000L
+        /** لما مهلة Nudge "بأي وقت": أقل وقت بين رنتين من نفس الشخص. */
+        const val ANY_TIME_GAP_MS = 10 * 60_000L
     }
 }

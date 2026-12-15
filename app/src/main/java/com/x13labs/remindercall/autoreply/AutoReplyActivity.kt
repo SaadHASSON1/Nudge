@@ -222,9 +222,44 @@ class AutoReplyActivity : Activity() {
             choose(R.string.rate_limit, listOf(1, 3, 6, 12, 24), R.string.hours_n) { store.setInt(K.K_RATE, it) }
         })
         val win = store.int(K.K_WINDOW, 30)
-        g.addRow(textRow(getString(R.string.nudge_window), getString(R.string.nudge_window_sub, win)) {
-            choose(R.string.nudge_window, listOf(10, 30, 60, 120), R.string.minutes_n) { store.setInt(K.K_WINDOW, it) }
-        })
+        val winSub = if (win <= 0) getString(R.string.nudge_window_sub_any) else getString(R.string.nudge_window_sub, win)
+        g.addRow(textRow(getString(R.string.nudge_window), winSub) { chooseNudgeWindow() })
+    }
+
+    /** مهلة Nudge: بأي وقت، أو مدة جاهزة، أو مدة بيكتبها المستخدم. */
+    private fun chooseNudgeWindow() {
+        val presets = listOf(5, 10, 30, 60, 120)
+        val labels = listOf(getString(R.string.nudge_any)) +
+            presets.map { getString(R.string.minutes_n, it) } +
+            getString(R.string.custom_duration)
+        AlertDialog.Builder(this)
+            .setTitle(R.string.nudge_window)
+            .setItems(labels.toTypedArray()) { _, i ->
+                when (i) {
+                    0 -> { store.setInt(K.K_WINDOW, 0); build() }
+                    labels.size - 1 -> customNudgeWindow()
+                    else -> { store.setInt(K.K_WINDOW, presets[i - 1]); build() }
+                }
+            }
+            .show()
+    }
+
+    private fun customNudgeWindow() {
+        val input = EditText(this).apply {
+            hint = getString(R.string.custom_minutes_hint)
+            inputType = InputType.TYPE_CLASS_NUMBER
+            isSingleLine = true
+            store.int(K.K_WINDOW, 30).takeIf { it > 0 }?.let { setText(it.toString()) }
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.custom_duration)
+            .setView(padded(input))
+            .setPositiveButton(R.string.save) { _, _ ->
+                val v = input.text.toString().trim().toIntOrNull()
+                if (v != null && v > 0) { store.setInt(K.K_WINDOW, v.coerceAtMost(7 * 24 * 60)); build() }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     private fun choose(title: Int, values: List<Int>, label: Int, onPick: (Int) -> Unit) {

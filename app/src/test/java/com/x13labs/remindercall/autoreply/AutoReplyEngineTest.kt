@@ -148,6 +148,25 @@ class AutoReplyEngineTest {
         assertEquals(Reason.RATE_LIMITED, reasonOf(e2.decide(msg("nudge", time = now + 45 * 60_000), now + 45 * 60_000 + 1, 600, noml)))
     }
 
+    @Test fun nudgeWindowAnyTimeAndCustom() {
+        // بأي وقت: حتى بعد ساعتين من الرد، بس مرة كل 10 دقايق
+        val s = MemState(); val e = engine(config { copy(nudgeWindowMinutes = 0) }, s)
+        val f = msg("hi", time = now - 1000)
+        e.record(f, e.decide(f, now, 600, noml), now)
+        val t = now + 2 * 3_600_000L
+        val n = msg("nudge", time = t)
+        val d = e.decide(n, t + 1, 600, noml)
+        assertTrue(d is Decision.Nudge)
+        e.record(n, d, t + 1)
+        assertEquals(Reason.RATE_LIMITED, reasonOf(e.decide(msg("nudge!", time = t + 60_000), t + 60_001, 600, noml)))
+        assertTrue(e.decide(msg("nudge again", time = t + 11 * 60_000), t + 11 * 60_000 + 1, 600, noml) is Decision.Nudge)
+        // مدة مخصصة 3 دقايق: بعد 4 دقايق ما بتشتغل
+        val s2 = MemState(); val e2 = engine(config { copy(nudgeWindowMinutes = 3) }, s2)
+        e2.record(f, e2.decide(f, now, 600, noml), now)
+        assertTrue(e2.decide(msg("nudge", time = now + 2 * 60_000), now + 2 * 60_000 + 1, 600, noml) is Decision.Nudge)
+        assertEquals(Reason.RATE_LIMITED, reasonOf(e2.decide(msg("nudge", time = now + 4 * 60_000), now + 4 * 60_000 + 1, 600, noml)))
+    }
+
     @Test fun nudgeKeywordInsideArabicAndTurkish() {
         assertTrue(NudgeKeyword.contains("ضروري nudge الله يخليك"))
         assertTrue(NudgeKeyword.contains("كتبتلكNudge"))
