@@ -20,6 +20,9 @@ class AutoReplyService : NotificationListenerService() {
     private val worker = Executors.newSingleThreadExecutor()
 
     // الإشعار نفسه بيتحدّث كذا مرة؛ منسجّل كل قرار مرة وحدة بالسجل
+    /** هدول ما منحطهن بقائمة "مين بعتلك": مجموعات وقنوات وبوتات، أو برا وقت الدراسة. */
+    private val NOT_PEOPLE = setOf(Reason.GROUP, Reason.NO_REPLY_ACTION, Reason.BOT, Reason.OUTSIDE_SCHEDULE, Reason.APP_OFF, Reason.OLD_MESSAGE)
+
     private val QUIET = setOf(Reason.OFF, Reason.ALREADY_HANDLED, Reason.SUMMARY, Reason.OWN_MESSAGE, Reason.ECHO, Reason.EMPTY)
 
     private val logged = object : LinkedHashMap<String, Boolean>(64, 0.75f, true) {
@@ -46,12 +49,13 @@ class AutoReplyService : NotificationListenerService() {
             is Decision.Skip -> {
                 // هدول مو رسائل حقيقية من حدا (إشعار الملخص تبع واتساب، أو إشعار ردّنا نحنا)، فما منعبّي السجل فيهن
                 if (d.reason in QUIET) return
-                logOnce(store, msg, "skip", d.reason.name, null, config.dryRun)
+                val fresh = logOnce(store, msg, "skip", d.reason.name, null, config.dryRun)
+                if (fresh && d.reason !in NOT_PEOPLE) StudyInbox.add(this, msg, nudged = false)
             }
             is Decision.Reply -> {
                 val sent = config.dryRun || parsed.replyAction?.let { ReplySender.send(this, it, d.text) } == true
                 if (sent) engine.record(msg, d, now)
-                logOnce(store, msg, if (sent) "reply" else "failed", null, d.language, config.dryRun)
+                if (logOnce(store, msg, if (sent) "reply" else "failed", null, d.language, config.dryRun)) StudyInbox.add(this, msg, nudged = false)
             }
             is Decision.Nudge -> {
                 if (!config.dryRun) {
@@ -61,18 +65,20 @@ class AutoReplyService : NotificationListenerService() {
                     parsed.replyAction?.let { ReplySender.send(this, it, d.confirmText) }
                 }
                 engine.record(msg, d, now)
-                logOnce(store, msg, "nudge", null, d.language, config.dryRun)
+                if (logOnce(store, msg, "nudge", null, d.language, config.dryRun)) StudyInbox.add(this, msg, nudged = true)
             }
         }
     }
 
-    private fun logOnce(store: AutoReplyStore, msg: Incoming, kind: String, reason: String?, lang: Language?, dry: Boolean) {
+    /** بيرجّع true إذا هالرسالة جديدة (أول مرة منسجّلها). */
+    private fun logOnce(store: AutoReplyStore, msg: Incoming, kind: String, reason: String?, lang: Language?, dry: Boolean): Boolean {
         val key = "${msg.conversation}|${msg.time}|$kind|$reason"
         synchronized(logged) {
-            if (logged.containsKey(key)) return
+            if (logged.containsKey(key)) return false
             logged[key] = true
         }
         store.log(AutoReplyStore.Entry(System.currentTimeMillis(), msg.app.name, msg.sender, lang?.code, kind, reason, dry))
+        return true
     }
 
     private fun appLabel(app: ChatApp) = getString(

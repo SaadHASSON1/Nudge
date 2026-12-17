@@ -101,6 +101,10 @@ class MainActivity : Activity() {
             setColorSchemeColors(getColor(R.color.primary))
             setOnRefreshListener { pullToRefresh(this) }
         }
+        findViewById<View>(R.id.btnInboxDone).setOnClickListener {
+            com.x13labs.remindercall.autoreply.StudyInbox.clear(this)
+            showStudy()
+        }
         swStudy = findViewById(R.id.swStudy)
         txtStudy = findViewById(R.id.txtStudy)
         findViewById<View>(R.id.cardStudy).setOnClickListener { openAutoReply() }
@@ -416,6 +420,19 @@ class MainActivity : Activity() {
             }
         )
         txtStudy.setTextColor(getColor(if (on && !access) R.color.red else R.color.label2))
+        showInbox(on)
+    }
+
+    /** بعد الدراسة: مين بعتلك (الأسماء بس). بتضل لحتى تكبس "تم". */
+    private fun showInbox(studying: Boolean) {
+        val inbox = com.x13labs.remindercall.autoreply.StudyInbox
+        val people = if (studying) emptyList() else inbox.people(this)
+        val card = findViewById<View>(R.id.cardInbox)
+        card.visibility = if (people.isEmpty()) View.GONE else View.VISIBLE
+        if (people.isEmpty()) return
+        findViewById<TextView>(R.id.txtInboxTitle).text =
+            resources.getQuantityString(R.plurals.inbox_title, people.size, people.size)
+        findViewById<TextView>(R.id.txtInbox).text = people.joinToString("\n") { inbox.line(this, it) }
     }
 
     private fun setStudy(on: Boolean) {

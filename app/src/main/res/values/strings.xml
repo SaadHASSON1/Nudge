@@ -237,4 +237,17 @@
     <string name="widget_study_on">● Study mode: on</string>
     <string name="widget_study_off">○ Study mode: off</string>
     <string name="widget_study_test">● Study mode: test</string>
+    <string name="inbox_nudged">Nudge requested</string>
+    <string name="inbox_done">Done</string>
+    <string name="ch_inbox">After study</string>
+    <string name="ch_inbox_desc">Who messaged you while study mode was on.</string>
+    <string name="list_sep">", "</string>
+    <plurals name="msgs_n">
+        <item quantity="one">%d message</item>
+        <item quantity="other">%d messages</item>
+    </plurals>
+    <plurals name="inbox_title">
+        <item quantity="one">%d person messaged you while studying</item>
+        <item quantity="other">%d people messaged you while studying</item>
+    </plurals>
 </resources>

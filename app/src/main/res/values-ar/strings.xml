@@ -244,4 +244,25 @@
     <string name="widget_study_on">● وضع الدراسة: يعمل</string>
     <string name="widget_study_off">○ وضع الدراسة: متوقف</string>
     <string name="widget_study_test">● وضع الدراسة: تجربة</string>
+    <string name="inbox_nudged">طلب Nudge</string>
+    <string name="inbox_done">تم</string>
+    <string name="ch_inbox">بعد الدراسة</string>
+    <string name="ch_inbox_desc">من راسلك أثناء وضع الدراسة.</string>
+    <string name="list_sep">"، "</string>
+    <plurals name="msgs_n">
+        <item quantity="zero">%d رسالة</item>
+        <item quantity="one">رسالة واحدة</item>
+        <item quantity="two">رسالتان</item>
+        <item quantity="few">%d رسائل</item>
+        <item quantity="many">%d رسالة</item>
+        <item quantity="other">%d رسالة</item>
+    </plurals>
+    <plurals name="inbox_title">
+        <item quantity="zero">راسلك %d شخص أثناء الدراسة</item>
+        <item quantity="one">راسلك شخص واحد أثناء الدراسة</item>
+        <item quantity="two">راسلك شخصان أثناء الدراسة</item>
+        <item quantity="few">راسلك %d أشخاص أثناء الدراسة</item>
+        <item quantity="many">راسلك %d شخصاً أثناء الدراسة</item>
+        <item quantity="other">راسلك %d شخص أثناء الدراسة</item>
+    </plurals>
 </resources>

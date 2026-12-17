@@ -167,6 +167,41 @@
                 android:text="@string/add" />
         </LinearLayout>
 
+        <!-- مين بعتلك وإنت عم تدرس: بتبيّن بعد ما تطفي وضع الدراسة لحتى تكبس "تم" -->
+        <LinearLayout
+            android:id="@+id/cardInbox"
+            style="@style/Card"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/txtInboxTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAlignment="viewStart"
+                android:textColor="@color/label"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/txtInbox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:lineSpacingExtra="4dp"
+                android:textAlignment="viewStart"
+                android:textColor="@color/label2"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/btnInboxDone"
+                style="@style/BtnTinted"
+                android:layout_marginTop="12dp"
+                android:text="@string/inbox_done" />
+        </LinearLayout>
+
         <!-- وضع الدراسة: تشغيل وإطفاء الرد التلقائي بكبسة -->
         <LinearLayout
             android:id="@+id/cardStudy"

@@ -51,7 +51,12 @@ class AutoReplyStore(context: Context) {
 
     fun bool(key: String, default: Boolean) = cfg.getBoolean(key, default)
     fun setBool(key: String, v: Boolean) {
+        val was = cfg.getBoolean(key, false)
         cfg.edit().putBoolean(key, v).commit()
+        if (key == K_ENABLED && was != v) {
+            // طفيت الدراسة: إشعار بمين بعتلك. شغّلتها من جديد: منبلّش قائمة جديدة.
+            if (v) StudyInbox.clear(app) else StudyInbox.report(app)
+        }
         // الويدجيت بيبيّن وضع الدراسة والتجربة
         if (key == K_ENABLED || key == K_DRY) com.x13labs.remindercall.NudgeWidget.refresh(app)
     }
