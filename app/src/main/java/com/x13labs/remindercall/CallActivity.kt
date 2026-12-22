@@ -289,6 +289,8 @@ class CallActivity : Activity(), TextToSpeech.OnInitListener {
         if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
             Toast.makeText(this, R.string.tts_missing, Toast.LENGTH_LONG).show()
         }
+        // أنقى صوت منزّل، أو اللي اخترته من الإعدادات
+        Voices.pick(this, engine, Voices.langFor(sentence))?.let { v -> runCatching { engine.voice = v } }
         engine.setSpeechRate(if (Prefs.get(this, Prefs.SLOW)) 0.85f else 1f)
         engine.speak(sentence, TextToSpeech.QUEUE_FLUSH, null, id)
     }

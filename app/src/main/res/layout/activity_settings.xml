@@ -70,6 +70,17 @@
             android:paddingStart="16dp"
             android:paddingEnd="16dp" />
 
+        <TextView style="@style/SectionHeader" android:text="@string/section_voice" />
+
+        <LinearLayout
+            android:id="@+id/groupVoice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp" />
+
         <TextView style="@style/SectionHeader" android:text="@string/section_features" />
 
         <LinearLayout

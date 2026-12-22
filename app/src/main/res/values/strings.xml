@@ -250,4 +250,19 @@
         <item quantity="one">%d person messaged you while studying</item>
         <item quantity="other">%d people messaged you while studying</item>
     </plurals>
+    <string name="section_voice">Voice</string>
+    <string name="voice_ar">Arabic voice</string>
+    <string name="voice_en">English voice</string>
+    <string name="voice_other">%s voice</string>
+    <string name="voice_auto">Automatic (clearest)</string>
+    <string name="voice_auto_sub">Automatic: %s</string>
+    <string name="voice_n">Voice %d</string>
+    <string name="voice_q_very_high">very high quality</string>
+    <string name="voice_q_high">high quality</string>
+    <string name="voice_q_normal">normal quality</string>
+    <string name="voice_needs_net">needs internet</string>
+    <string name="voice_none">No voices for this language on the phone</string>
+    <string name="voice_more">Download more voices</string>
+    <string name="voice_more_sub">Opens the phone\'s text-to-speech settings. Choose Google, then install voice data.</string>
+    <string name="voice_sample">Hi! This is how your Nudge reminders will sound.</string>
 </resources>

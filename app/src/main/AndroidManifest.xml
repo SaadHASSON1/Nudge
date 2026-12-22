@@ -15,8 +15,9 @@
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />                <!-- الأوامر بالصوت بالمكالمة -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />    <!-- يثبّت التحديثات -->
-    <uses-permission android:name="android.permission.READ_CONTACTS" />
-    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />               <!-- الرد التلقائي: لجهات الاتصال بس -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />               <!-- الرد التلقائي: لجهات الاتصال بس -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />   <!-- يرن حتى مع عدم الإزعاج -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />         <!-- الصوت: إذا بدّه نت وما في، منرجع لصوت منزّل -->
 
     <!-- التعرّف على الكلام تبع التلفون (أندرويد 11+ بيطلب هالتصريح) -->
     <queries>

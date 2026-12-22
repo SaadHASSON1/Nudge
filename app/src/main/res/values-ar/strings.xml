@@ -265,4 +265,19 @@
         <item quantity="many">راسلك %d شخصاً أثناء الدراسة</item>
         <item quantity="other">راسلك %d شخص أثناء الدراسة</item>
     </plurals>
+    <string name="section_voice">الصوت</string>
+    <string name="voice_ar">الصوت العربي</string>
+    <string name="voice_en">الصوت الإنجليزي</string>
+    <string name="voice_other">الصوت (%s)</string>
+    <string name="voice_auto">تلقائي (الأنقى)</string>
+    <string name="voice_auto_sub">تلقائي: %s</string>
+    <string name="voice_n">صوت %d</string>
+    <string name="voice_q_very_high">جودة عالية جداً</string>
+    <string name="voice_q_high">جودة عالية</string>
+    <string name="voice_q_normal">جودة عادية</string>
+    <string name="voice_needs_net">يحتاج إنترنت</string>
+    <string name="voice_none">لا توجد أصوات لهذه اللغة على الهاتف</string>
+    <string name="voice_more">تنزيل أصوات أخرى</string>
+    <string name="voice_more_sub">يفتح إعدادات تحويل النص إلى كلام في الهاتف. اختر Google ثم ثبّت بيانات الصوت.</string>
+    <string name="voice_sample">مرحباً! هكذا سيبدو صوت تذكيراتك في Nudge.</string>
 </resources>

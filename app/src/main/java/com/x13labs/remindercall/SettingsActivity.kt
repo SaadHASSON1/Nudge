@@ -57,6 +57,11 @@ class SettingsActivity : Activity() {
         findViewById<TextView>(R.id.txtVersion).text = getString(R.string.version_label, BuildConfig.VERSION_NAME)
 
         buildClaude()
+        // الأصوات: بدها محرك النطق يجهز أول، وبعدها منعبّي القسم
+        voiceTts = android.speech.tts.TextToSpeech(this) { status ->
+            voiceReady = status == android.speech.tts.TextToSpeech.SUCCESS
+            runOnUiThread { buildVoice() }
+        }
         fill(findViewById(R.id.groupCall), callOptions)
         fill(findViewById(R.id.groupFeatures), featureOptions)
         updateQuietSubtitle()
@@ -236,6 +241,121 @@ class SettingsActivity : Activity() {
                 startActivity(Intent(this@SettingsActivity, com.x13labs.remindercall.autoreply.AutoReplyActivity::class.java))
             }
         })
+    }
+
+    // ───────── الصوت ─────────
+
+    private var voiceTts: android.speech.tts.TextToSpeech? = null
+    private var voiceReady = false
+
+    override fun onDestroy() {
+        voiceTts?.shutdown()
+        super.onDestroy()
+    }
+
+    /** العربي + لغة التلفون (أو الإنجليزي إذا التلفون عربي). */
+    private fun voiceLangs(): List<String> {
+        val device = java.util.Locale.getDefault().language
+        return listOf("ar", if (device == "ar") "en" else device).distinct()
+    }
+
+    private fun langTitle(lang: String) = when (lang) {
+        "ar" -> getString(R.string.voice_ar)
+        "en" -> getString(R.string.voice_en)
+        else -> getString(R.string.voice_other, java.util.Locale(lang).getDisplayLanguage(Lang.dateLocale(this)))
+    }
+
+    private fun voiceLabel(v: android.speech.tts.Voice, index: Int): String {
+        val q = getString(
+            when {
+                v.quality >= android.speech.tts.Voice.QUALITY_VERY_HIGH -> R.string.voice_q_very_high
+                v.quality >= android.speech.tts.Voice.QUALITY_HIGH -> R.string.voice_q_high
+                else -> R.string.voice_q_normal
+            }
+        )
+        val net = if (v.isNetworkConnectionRequired) " · " + getString(R.string.voice_needs_net) else ""
+        return getString(R.string.voice_n, index + 1) + " · " + q + net
+    }
+
+    private fun buildVoice() {
+        val group = findViewById<LinearLayout>(R.id.groupVoice)
+        group.removeAllViews()
+        val tts = voiceTts
+        if (!voiceReady || tts == null) {
+            group.addView(simpleRow(getString(R.string.section_voice), getString(R.string.tts_failed)) {})
+            return
+        }
+        voiceLangs().forEach { lang ->
+            val list = Voices.all(tts, lang)
+            val name = Voices.saved(this, lang)
+            val idx = list.indexOfFirst { it.name == name }
+            val sub = when {
+                list.isEmpty() -> getString(R.string.voice_none)
+                idx < 0 -> getString(R.string.voice_auto_sub, Voices.best(tts, lang)?.let { voiceLabel(it, list.indexOf(it)) } ?: getString(R.string.voice_none))
+                else -> voiceLabel(list[idx], idx)
+            }
+            group.addView(simpleRow(langTitle(lang), sub) { if (list.isNotEmpty()) chooseVoice(lang, list) })
+        }
+        group.addView(simpleRow(getString(R.string.voice_more), getString(R.string.voice_more_sub)) {
+            val tts = Intent("com.android.settings.TTS_SETTINGS")
+            runCatching { startActivity(tts) }.onFailure {
+                runCatching { startActivity(Intent(android.speech.tts.TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)) }
+            }
+        })
+    }
+
+    private fun chooseVoice(lang: String, list: List<android.speech.tts.Voice>) {
+        val tts = voiceTts ?: return
+        val labels = listOf(getString(R.string.voice_auto)) + list.mapIndexed { i, v -> voiceLabel(v, i) }
+        val current = list.indexOfFirst { it.name == Voices.saved(this, lang) } + 1
+        var picked = current
+        val sample = Lang.speech(this, lang == "ar").getString(R.string.voice_sample)
+        fun preview(i: Int) {
+            val v = if (i == 0) Voices.best(tts, lang) else list[i - 1]
+            tts.language = java.util.Locale(lang)
+            v?.let { runCatching { tts.voice = it } }
+            tts.speak(sample, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "preview")
+        }
+        android.app.AlertDialog.Builder(this)
+            .setTitle(langTitle(lang))
+            .setSingleChoiceItems(labels.toTypedArray(), current) { _, i -> picked = i; preview(i) }
+            .setPositiveButton(R.string.save) { _, _ ->
+                Voices.save(this, lang, if (picked == 0) "" else list[picked - 1].name)
+                buildVoice()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .setOnDismissListener { tts.stop() }
+            .show()
+    }
+
+    /** سطر بعنوان وشرح وسهم، متل سطر الرد التلقائي. */
+    private fun simpleRow(title: String, sub: String, onClick: () -> Unit) = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        setPadding(0, dp(12), 0, dp(12))
+        addView(LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            addView(TextView(context).apply {
+                text = title
+                textSize = 17f
+                setTextColor(getColor(R.color.label))
+                textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+            })
+            addView(TextView(context).apply {
+                text = sub
+                textSize = 13f
+                setTextColor(getColor(R.color.label2))
+                textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+            })
+        })
+        addView(TextView(context).apply {
+            text = "›"
+            textSize = 17f
+            setTextColor(getColor(R.color.label2))
+            setPadding(dp(12), 0, 0, 0)
+        })
+        setOnClickListener { onClick() }
     }
 
     override fun onResume() {
