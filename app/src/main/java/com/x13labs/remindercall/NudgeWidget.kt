@@ -49,6 +49,8 @@ class NudgeWidget : AppWidgetProvider() {
 
         private fun views(context: Context): RemoteViews {
             val v = RemoteViews(context.packageName, R.layout.widget_nudge)
+            // الويدجيت بيترسم بتطبيق الشاشة الرئيسية بلغته هو، فمنفرض اتجاه لغة Nudge (عربي = من اليمين)
+            v.setInt(R.id.wRoot, "setLayoutDirection", context.resources.configuration.layoutDirection)
             val next = ReminderStore.load(context)
                 .filter { it.timeMillis > System.currentTimeMillis() }
                 .minByOrNull { it.timeMillis }

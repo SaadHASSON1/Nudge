@@ -16,3 +16,4 @@ server/node_modules/
 keystore.properties
 *.jks
 *.keystore
+screenshots/
