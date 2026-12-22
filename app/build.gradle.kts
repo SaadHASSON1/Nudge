@@ -7,19 +7,22 @@ plugins {
 
 android {
     namespace = "com.x13labs.remindercall"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.x13labs.remindercall"
         minSdk = 26          // أندرويد 8 وطالع
-        targetSdk = 35
-        versionCode = 18
-        versionName = "3.4"
+        targetSdk = 36
+        versionCode = 19
+        versionName = "3.5"
 
         // عنوان سيرفر Nudge العام (ما فيه أي سر). كل تلفون بياخد رابط شخصي منه أول ما يشتغل.
         // لتشغّل سيرفرك الخاص: ./gradlew assembleRelease -PnudgeServer=https://...
         val server = (project.findProperty("nudgeServer") as String?) ?: "https://reminder-call.basira-app.workers.dev"
         buildConfigField("String", "NUDGE_SERVER", "\"$server\"")
+
+        // نسخة Google Play ما بتحدّث حالها (المتجر بيحدّثها)
+        buildConfigField("boolean", "PLAY", "false")
 
         // معالجات التلفونات بس (بلا نسخ المحاكيات x86)
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
@@ -50,6 +53,12 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             if (keystoreFile.exists()) signingConfig = signingConfigs.getByName("release")
+        }
+        // نسخة المتجر: ./gradlew bundlePlay  (أذوناتها أقل: شوف src/play/AndroidManifest.xml)
+        create("play") {
+            initWith(getByName("release"))
+            matchingFallbacks += "release"
+            buildConfigField("boolean", "PLAY", "true")
         }
     }
     compileOptions {

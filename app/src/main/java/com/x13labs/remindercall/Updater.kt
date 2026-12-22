@@ -24,6 +24,7 @@ object Updater {
 
     /** آخر نسخة عرفنا فيها، إذا أحدث من اللي منزّلة. */
     fun available(context: Context): Latest? {
+        if (BuildConfig.PLAY) return null // المتجر هو اللي بيحدّث
         val p = prefs(context)
         val code = p.getInt("code", 0)
         if (code <= BuildConfig.VERSION_CODE) return null
@@ -33,6 +34,7 @@ object Updater {
     /** بيسأل السيرفر بالخلفية، وبينادي onFound إذا في نسخة أحدث. */
     /** onDone بينادى لما يخلص التشييك (لقى نسخة أو لا، أو ما في نت). */
     fun check(context: Context, force: Boolean = false, onDone: (() -> Unit)? = null, onFound: () -> Unit) {
+        if (BuildConfig.PLAY) { onDone?.invoke(); return }
         val app = context.applicationContext
         val p = prefs(app)
         val now = System.currentTimeMillis()

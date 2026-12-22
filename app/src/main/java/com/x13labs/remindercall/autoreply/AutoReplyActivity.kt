@@ -72,8 +72,7 @@ class AutoReplyActivity : Activity() {
             requestPermissions(arrayOf(Manifest.permission.READ_CONTACTS), REQ_CONTACTS)
         })
         g.addRow(checkRow(R.string.setup_battery, R.string.setup_battery_sub, battery) {
-            @Suppress("BatteryLife")
-            startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
+            startActivity(com.x13labs.remindercall.Battery.intent(this))
         })
     }
 

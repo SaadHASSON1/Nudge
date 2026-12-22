@@ -209,7 +209,7 @@ class MainActivity : Activity() {
                 startActivity(Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, appUri))
 
             !batteryOk() ->
-                startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, appUri))
+                startActivity(Battery.intent(this))
 
             else -> toast(getString(R.string.all_set))
         }
