@@ -19,6 +19,8 @@
  * ونص التذكير لحتى يرن.
  */
 
+import { PRIVACY_HTML } from "./privacy.js";
+
 const SERVER_INFO = { name: "nudge", version: "2.0.0" };
 const SUPPORTED_PROTOCOLS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 const MAX_REGISTRATIONS_PER_HOUR = 10;
@@ -78,6 +80,10 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname;
+
+    if ((request.method === "GET" || request.method === "HEAD") && path === "/privacy") {
+      return new Response(PRIVACY_HTML, { headers: { "Content-Type": "text/html; charset=utf-8" } });
+    }
 
     if (!env.REMINDERS) return new Response("Server setup: REMINDERS KV isn't bound", { status: 500 });
 
