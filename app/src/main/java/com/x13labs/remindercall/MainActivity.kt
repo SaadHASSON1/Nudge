@@ -124,6 +124,12 @@ class MainActivity : Activity() {
         btnPickTime.setOnClickListener { pickDateTime() }
         btnAdd.setOnClickListener { addManualReminder() }
         btnRepeat.setOnClickListener { pickRepeat() }
+        setRepeat(0) // لحتى يبيّن "مرة وحدة" من أول فتحة
+        findViewById<View>(R.id.btnGuide).setOnClickListener { GuideActivity.open(this) }
+        findViewById<View>(R.id.btnGuideHide).setOnClickListener {
+            Prefs.set(this, Prefs.GUIDE_DONE, true)
+            showGuide()
+        }
         btnMic.setOnClickListener { listenForReminder() }
         btnPlus.setOnClickListener { toggleAdd() }
         findViewById<View>(R.id.btnSettings).setOnClickListener { startActivity(Intent(this, SettingsActivity::class.java)) }
@@ -156,6 +162,7 @@ class MainActivity : Activity() {
         if (!Push.isConnected(this)) Push.subscribe(this) // بس إذا لسا مو مربوط
         applyFeatures()
         refresh()
+        showGuide()
         showUpdate()
         Updater.check(this) { runOnUiThread { showUpdate() } }
         showStudy()
@@ -242,6 +249,11 @@ class MainActivity : Activity() {
         btnPlus.animate().rotation(if (open) 45f else 0f).setDuration(260)
             .setInterpolator(android.view.animation.PathInterpolator(0.2f, 0.9f, 0.1f, 1f)).withLayer().start()
         if (open) edtText.requestFocus() else resetAddCard()
+    }
+
+    private fun showGuide() {
+        findViewById<View>(R.id.cardGuide).visibility =
+            if (Prefs.get(this, Prefs.GUIDE_DONE)) View.GONE else View.VISIBLE
     }
 
     /** الميزات اللي طفيتها من الإعدادات بتختفي من هون. */

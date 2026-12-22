@@ -23,6 +23,8 @@ object Prefs {
     const val QUIET_END = "quiet_end"
     const val USER_NAME = "user_name"        // اسمك، لحتى يقول «كيفك <اسمك>؟»
 
+    const val GUIDE_DONE = "guide_done"      // خلّص بطاقات ربط Claude أو أخفاها
+
     private val defaults = mapOf(
         VOICE to true, CALL_BACK to true, SPEAKER to false, TWICE to false, SLOW to false,
         REPEAT to true, MISSED to true, EDIT to true, VOICE_ADD to true, QUIET to false,

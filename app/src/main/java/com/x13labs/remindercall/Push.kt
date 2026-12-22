@@ -91,6 +91,25 @@ object Push {
     private fun secret(context: Context): String = prefs(context).getString("secret", "").orEmpty()
 
     /** الرابط اللي بينحط بـ Claude. فاضي إذا لسا مو مربوط. */
+    /** بينسخ الرابط الشخصي. false إذا لسا ما في رابط. */
+    fun copyLink(context: Context): Boolean {
+        val url = connectorUrl(context)
+        if (url.isEmpty()) return false
+        copyText(context, url, secret = true)
+        return true
+    }
+
+    /** secret: أندرويد 13 وفوق بيخبّي النص من معاينة الحافظة. */
+    fun copyText(context: Context, text: String, secret: Boolean = false) {
+        val clip = android.content.ClipData.newPlainText("Nudge", text)
+        if (secret && android.os.Build.VERSION.SDK_INT >= 33) {
+            clip.description.extras = android.os.PersistableBundle().apply {
+                putBoolean(android.content.ClipDescription.EXTRA_IS_SENSITIVE, true)
+            }
+        }
+        context.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(clip)
+    }
+
     fun connectorUrl(context: Context): String =
         secret(context).let { if (it.isEmpty()) "" else "${BuildConfig.NUDGE_SERVER}/mcp/$it" }
 

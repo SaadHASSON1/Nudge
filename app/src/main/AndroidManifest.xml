@@ -51,6 +51,11 @@
             android:name=".SettingsActivity"
             android:exported="false" />
 
+        <!-- بطاقات ربط Claude -->
+        <activity
+            android:name=".GuideActivity"
+            android:exported="false" />
+
         <!-- الرد التلقائي على واتساب وتلغرام -->
         <activity
             android:name=".autoreply.AutoReplyActivity"

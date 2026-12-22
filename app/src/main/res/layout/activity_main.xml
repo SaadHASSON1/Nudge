@@ -121,6 +121,43 @@
                 android:text="@string/fix" />
         </LinearLayout>
 
+        <!-- كيف تربط Claude: لحتى يخلّص البطاقات أو يخفيها -->
+        <LinearLayout
+            android:id="@+id/cardGuide"
+            style="@style/Card"
+            android:layout_marginTop="16dp"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/guide_title"
+                android:textAlignment="viewStart"
+                android:textColor="@color/label"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/guide_card_sub"
+                android:textAlignment="viewStart"
+                android:textColor="@color/label2"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/btnGuide"
+                style="@style/BtnPrimary"
+                android:layout_marginTop="12dp"
+                android:text="@string/guide_card_open" />
+
+            <Button
+                android:id="@+id/btnGuideHide"
+                style="@style/BtnText"
+                android:text="@string/guide_card_hide" />
+        </LinearLayout>
+
         <!-- تذكير جديد: مخفي لحتى تضغط ＋ -->
         <LinearLayout
             android:id="@+id/cardAdd"

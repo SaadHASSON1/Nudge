@@ -4,8 +4,6 @@ import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
 import android.app.TimePickerDialog
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.text.InputType
 import android.widget.EditText
 import android.content.Intent
@@ -56,6 +54,10 @@ class SettingsActivity : Activity() {
         findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
         findViewById<TextView>(R.id.txtVersion).text = getString(R.string.version_label, BuildConfig.VERSION_NAME)
 
+        findViewById<View>(R.id.btnPrivacy).setOnClickListener {
+            runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(BuildConfig.NUDGE_SERVER + "/privacy"))) }
+        }
+
         buildClaude()
         // الأصوات: بدها محرك النطق يجهز أول، وبعدها منعبّي القسم
         voiceTts = android.speech.tts.TextToSpeech(this) { status ->
@@ -98,6 +100,8 @@ class SettingsActivity : Activity() {
         group.addView(actionRow(getString(if (connected) R.string.copy_link else R.string.connect_now)) {
             if (Push.isConnected(this)) copyLink() else reconnect()
         })
+        group.addView(separator())
+        group.addView(actionRow(getString(R.string.guide_title)) { GuideActivity.open(this) })
         if (connected) {
             group.addView(separator())
             group.addView(actionRow(getString(R.string.new_link), destructive = true) { confirmNewLink() })
@@ -107,10 +111,7 @@ class SettingsActivity : Activity() {
     }
 
     private fun copyLink() {
-        val url = Push.connectorUrl(this)
-        if (url.isEmpty()) return
-        val cm = getSystemService(ClipboardManager::class.java)
-        cm.setPrimaryClip(ClipData.newPlainText("Nudge", url))
+        if (!Push.copyLink(this)) return
         Toast.makeText(this, R.string.link_copied, Toast.LENGTH_SHORT).show()
     }
 
