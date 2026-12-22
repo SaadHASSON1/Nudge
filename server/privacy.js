@@ -29,7 +29,7 @@ export const PRIVACY_HTML = `<!doctype html>
 <li><b>Your phone's speech services.</b> If you use the microphone to add a reminder or give a command during a call, audio goes to the speech recognition service set on your phone, which may process it online. Reminder text is read aloud by your phone's text-to-speech service, which may also work online. Nudge does not record or keep audio.</li>
 </ul>
 <p>If Android backup is on, app data on your phone may be included in the backup to your own Google account.</p>
-<h2>Deleting your data</h2>
+<h2 id="delete">Deleting your data</h2>
 <ul>
 <li>Choose "New link" in Nudge settings to delete the old registration and its pending reminders from the server. The app then registers again with a new link.</li>
 <li>Uninstalling the app removes its data from your phone. The server deletes your registration the next time it tries to reach the removed app.</li>
